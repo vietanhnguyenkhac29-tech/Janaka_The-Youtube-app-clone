@@ -9,11 +9,28 @@ const STORAGE_KEYS = {
   WATCH_LATER: "watch_later_videos",
   COMPLETED: "completed_videos",
   NOTES: "video_notes_map",
+  BOOKS_SAVED: "saved_books",
+  BOOKS_READ: "read_books",
+  PREFS: "janaka_prefs",
   THEME: "janaka_theme",
   API_URL: "janaka_api_base_url",
   AUTH_TOKEN: "auth_token",
   AUTH_USER: "auth_user",
 };
+
+const DEFAULT_PREFS = {
+  fontSize: "md",
+  density: "comfortable",
+  reduceMotion: false,
+  autoplay: true,
+  saveHistory: true,
+  showBadges: true,
+  eyeRest: false,
+};
+
+let eyeRestTimer = null;
+let bookSearchTerm = "";
+let bookActiveFilter = "all";
 
 const LOCAL_VIDEO_DB = "janaka-local-videos";
 const LOCAL_VIDEO_STORE = "videos";
@@ -36,12 +53,28 @@ let lastNonWatchView = "home";
 
 // --- MEDIA CLEANUP (FIX: STOP AUDIO WHEN LEAVING WATCH PAGE) ---
 
+function createWatchIframe(src = "about:blank", title = "Trình phát video học lập trình") {
+  const iframe = document.createElement("iframe");
+  iframe.id = "watch-iframe";
+  iframe.title = title;
+  iframe.allow =
+    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.allowFullscreen = true;
+  // Assign src BEFORE inserting into the DOM so browsers do not push an extra history entry
+  iframe.src = src;
+  return iframe;
+}
+
 function stopAllMedia() {
   const player = document.getElementById("watch-iframe");
   if (player) {
     if (player.tagName === "IFRAME") {
-      // Setting about:blank immediately stops YouTube audio without reloading index.html inside iframe
-      player.src = "about:blank";
+      // Replace the node instead of mutating player.src so no extra history entry is pushed
+      // and YouTube playback/audio stops immediately without reloading index.html inside iframe.
+      if (player.getAttribute("src") !== "about:blank") {
+        player.replaceWith(createWatchIframe("about:blank"));
+      }
     } else if (player.tagName === "VIDEO") {
       try {
         player.pause();
@@ -228,6 +261,7 @@ function extractVideoFromCard(card) {
 
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
+  applyPrefs(getPrefs());
   setupSidebar();
   setupNavigation();
   setupHeaderShortcuts();
@@ -473,7 +507,7 @@ function onViewChange(viewId) {
       updateAccountView();
       break;
     case "settings":
-      refreshSettingsStatus();
+      refreshSettingsStats();
       break;
   }
 }
@@ -528,6 +562,7 @@ function updateHomeProgressStat() {
 }
 
 function renderCompletedBadges() {
+  const showBadges = getPrefs().showBadges !== false;
   const completedSet = new Set(getStoredArray(STORAGE_KEYS.COMPLETED));
   document.querySelectorAll("#home-video-grid .video-card").forEach((card) => {
     const id = card.dataset.videoId;
@@ -535,7 +570,7 @@ function renderCompletedBadges() {
     const thumb = card.querySelector(".facade-thumb");
     if (!thumb) return;
     const existing = thumb.querySelector(".completed-badge");
-    if (completedSet.has(id)) {
+    if (showBadges && completedSet.has(id)) {
       if (!existing) {
         const badge = document.createElement("span");
         badge.className = "completed-badge";
@@ -794,37 +829,37 @@ function openWatchPage(videoData) {
   }
 
   let player = document.getElementById("watch-iframe");
+  const prefs = getPrefs();
   if (safeUrl.startsWith("blob:")) {
     if (player?.tagName !== "VIDEO") {
       const videoPlayer = document.createElement("video");
       videoPlayer.id = "watch-iframe";
       videoPlayer.controls = true;
-      videoPlayer.autoplay = true;
+      videoPlayer.autoplay = Boolean(prefs.autoplay);
       videoPlayer.playsInline = true;
       player?.replaceWith(videoPlayer);
       player = videoPlayer;
     }
     player.src = safeUrl;
     player.load();
-    player.play().catch(() => {});
-  } else {
-    if (player?.tagName !== "IFRAME") {
-      const iframe = document.createElement("iframe");
-      iframe.id = "watch-iframe";
-      iframe.title = "Trình phát video học lập trình";
-      iframe.allow =
-        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-      iframe.referrerPolicy = "strict-origin-when-cross-origin";
-      iframe.allowFullscreen = true;
-      player?.replaceWith(iframe);
-      player = iframe;
+    if (prefs.autoplay) {
+      player.play().catch(() => {});
     }
-    player.title = videoData.title || "Trình phát video học lập trình";
-    player.src = safeUrl.includes("autoplay=1")
-      ? safeUrl
-      : safeUrl.includes("?")
-      ? `${safeUrl}&autoplay=1`
-      : `${safeUrl}?autoplay=1`;
+  } else {
+    let targetUrl = safeUrl.replace(/([?&])autoplay=[01]/g, "$1").replace(/\?&/, "?").replace(/[?&]$/, "");
+    targetUrl = prefs.autoplay
+      ? targetUrl.includes("?")
+        ? `${targetUrl}&autoplay=1`
+        : `${targetUrl}?autoplay=1`
+      : targetUrl;
+    // Always replace the iframe node with src set before DOM attachment
+    // to prevent YouTube from adding internal browser history entries.
+    const iframe = createWatchIframe(
+      targetUrl,
+      videoData.title || "Trình phát video học lập trình"
+    );
+    player?.replaceWith(iframe);
+    player = iframe;
   }
 
   document.getElementById("watch-title").textContent = videoData.title || "Video";
@@ -861,8 +896,8 @@ function openWatchPage(videoData) {
   if (window.innerWidth < 1025) setSidebarOpen(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
 
-  // Only record history when the user explicitly opens a video!
-  if (!videoData.isLocal) {
+  // Only record history when the user explicitly opens a video & history saving is enabled
+  if (!videoData.isLocal && getPrefs().saveHistory !== false) {
     addToHistory(currentWatchVideo);
   }
   renderNotesForVideo(videoData.id);
@@ -1297,18 +1332,89 @@ function setupCategoryFilters() {
   });
 }
 
-// --- SETTINGS VIEW ---
+// --- SETTINGS VIEW (CLEAN, PRIVACY-FIRST) ---
 
-function refreshSettingsStatus() {
-  const input = document.getElementById("api-base-url");
-  const status = document.getElementById("api-status-text");
-  const url = getApiBaseUrl();
-  if (input) input.value = url;
-  if (status) {
-    status.textContent = url
-      ? `Đang cấu hình Backend: ${url}`
-      : "Đang chạy chế độ Offline / Local (không gửi request mạng gây lỗi).";
+function getPrefs() {
+  const saved = getStoredValue(STORAGE_KEYS.PREFS, null);
+  return {
+    ...DEFAULT_PREFS,
+    ...(saved && typeof saved === "object" ? saved : {}),
+  };
+}
+
+function savePrefs(partial) {
+  const next = { ...getPrefs(), ...partial };
+  setStoredJson(STORAGE_KEYS.PREFS, next);
+  applyPrefs(next);
+  return next;
+}
+
+function configureEyeRestTimer(enabled) {
+  if (eyeRestTimer) {
+    clearInterval(eyeRestTimer);
+    eyeRestTimer = null;
   }
+  if (!enabled) return;
+  eyeRestTimer = setInterval(() => {
+    showToast("👀 Nghỉ mắt 20 giây: nhìn xa khoảng 6 mét để bảo vệ thị lực nhé!", "info");
+  }, 20 * 60 * 1000);
+}
+
+function applyPrefs(prefs) {
+  const html = document.documentElement;
+  const fontSize = ["sm", "md", "lg"].includes(prefs.fontSize) ? prefs.fontSize : "md";
+  const density = ["comfortable", "compact"].includes(prefs.density) ? prefs.density : "comfortable";
+  html.setAttribute("data-font-size", fontSize);
+  html.setAttribute("data-density", density);
+  if (prefs.reduceMotion) {
+    html.setAttribute("data-motion", "reduced");
+  } else {
+    html.removeAttribute("data-motion");
+  }
+
+  const fontEl = document.getElementById("font-size-select");
+  if (fontEl) fontEl.value = fontSize;
+  const densityEl = document.getElementById("density-select");
+  if (densityEl) densityEl.value = density;
+  const rmEl = document.getElementById("reduce-motion-toggle");
+  if (rmEl) rmEl.checked = Boolean(prefs.reduceMotion);
+  const apEl = document.getElementById("autoplay-toggle");
+  if (apEl) apEl.checked = prefs.autoplay !== false;
+  const shEl = document.getElementById("save-history-toggle");
+  if (shEl) shEl.checked = prefs.saveHistory !== false;
+  const sbEl = document.getElementById("show-badges-toggle");
+  if (sbEl) sbEl.checked = prefs.showBadges !== false;
+  const erEl = document.getElementById("eye-rest-toggle");
+  if (erEl) erEl.checked = Boolean(prefs.eyeRest);
+
+  configureEyeRestTimer(Boolean(prefs.eyeRest));
+  renderCompletedBadges();
+}
+
+function refreshSettingsStats() {
+  const container = document.getElementById("settings-data-stats");
+  if (!container) return;
+  const notesMap = getStoredMap(STORAGE_KEYS.NOTES);
+  const totalNotes = Object.values(notesMap).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+    0
+  );
+  const stats = [
+    { label: "Lịch sử xem", value: getStoredArray(STORAGE_KEYS.HISTORY).length },
+    { label: "Video yêu thích", value: getStoredArray(STORAGE_KEYS.LIKED).length },
+    { label: "Xem sau", value: getStoredArray(STORAGE_KEYS.WATCH_LATER).length },
+    { label: "Đã học xong", value: getStoredArray(STORAGE_KEYS.COMPLETED).length },
+    { label: "Ghi chú bài học", value: totalNotes },
+    { label: "Sách đã đọc", value: getStoredArray(STORAGE_KEYS.BOOKS_READ).length },
+  ];
+  container.innerHTML = stats
+    .map(
+      (s) =>
+        `<div class="settings-stat-box"><strong>${s.value}</strong><span>${escapeHtml(
+          s.label
+        )}</span></div>`
+    )
+    .join("");
 }
 
 function setupSettings() {
@@ -1322,38 +1428,79 @@ function setupSettings() {
     applyTheme(next);
   });
 
-  document.getElementById("save-api-url-btn")?.addEventListener("click", () => {
-    const val = (document.getElementById("api-base-url")?.value || "").trim().replace(/\/+$/, "");
-    if (val && !/^https?:\/\/.+/.test(val)) {
-      showToast("URL backend phải bắt đầu bằng http:// hoặc https://", "error");
-      return;
-    }
-    if (val) {
-      localStorage.setItem(STORAGE_KEYS.API_URL, val);
-      showToast("Đã lưu địa chỉ Backend API!", "success");
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.API_URL);
-      showToast("Đã chuyển sang chế độ Offline.", "info");
-    }
-    refreshSettingsStatus();
-    updateAccountView();
+  document.getElementById("font-size-select")?.addEventListener("change", (e) => {
+    savePrefs({ fontSize: e.target.value });
+    showToast("Đã cập nhật cỡ chữ đọc bài.", "success");
   });
 
-  document.getElementById("clear-api-url-btn")?.addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEYS.API_URL);
-    refreshSettingsStatus();
-    updateAccountView();
-    showToast("Đã chuyển sang chế độ Offline.", "info");
+  document.getElementById("density-select")?.addEventListener("change", (e) => {
+    savePrefs({ density: e.target.value });
+    showToast("Đã cập nhật mật độ danh sách video.", "success");
+  });
+
+  document.getElementById("reduce-motion-toggle")?.addEventListener("change", (e) => {
+    savePrefs({ reduceMotion: e.target.checked });
+    showToast(
+      e.target.checked ? "Đã bật chế độ giảm chuyển động 3D." : "Đã bật lại hiệu ứng 3D mượt.",
+      "info"
+    );
+  });
+
+  document.getElementById("autoplay-toggle")?.addEventListener("change", (e) => {
+    savePrefs({ autoplay: e.target.checked });
+  });
+
+  document.getElementById("save-history-toggle")?.addEventListener("change", (e) => {
+    savePrefs({ saveHistory: e.target.checked });
+  });
+
+  document.getElementById("show-badges-toggle")?.addEventListener("change", (e) => {
+    savePrefs({ showBadges: e.target.checked });
+  });
+
+  document.getElementById("eye-rest-toggle")?.addEventListener("change", (e) => {
+    savePrefs({ eyeRest: e.target.checked });
+    showToast(
+      e.target.checked ? "Đã bật nhắc nghỉ mắt mỗi 20 phút." : "Đã tắt nhắc nghỉ mắt.",
+      "info"
+    );
+  });
+
+  document.getElementById("settings-clear-history-btn")?.addEventListener("click", () => {
+    if (getStoredArray(STORAGE_KEYS.HISTORY).length === 0) {
+      showToast("Lịch sử xem đang trống.", "info");
+      return;
+    }
+    if (!confirm("Bạn có chắc muốn xóa toàn bộ lịch sử xem?")) return;
+    localStorage.removeItem(STORAGE_KEYS.HISTORY);
+    refreshSettingsStats();
+    showToast("Đã xóa lịch sử xem.", "success");
+  });
+
+  document.getElementById("reset-settings-btn")?.addEventListener("click", () => {
+    if (!confirm("Khôi phục các tùy chọn giao diện và học tập về mặc định?")) return;
+    setStoredJson(STORAGE_KEYS.PREFS, { ...DEFAULT_PREFS });
+    applyPrefs({ ...DEFAULT_PREFS });
+    try {
+      localStorage.setItem(STORAGE_KEYS.THEME, "light");
+    } catch {
+      // ignore
+    }
+    applyTheme("light");
+    showToast("Đã khôi phục cài đặt mặc định.", "success");
   });
 
   document.getElementById("export-data-btn")?.addEventListener("click", () => {
     const dump = {
       exportedAt: new Date().toISOString(),
+      prefs: getPrefs(),
       history: getStoredArray(STORAGE_KEYS.HISTORY),
       liked: getStoredArray(STORAGE_KEYS.LIKED),
       watchLater: getStoredArray(STORAGE_KEYS.WATCH_LATER),
       completed: getStoredArray(STORAGE_KEYS.COMPLETED),
       notes: getStoredMap(STORAGE_KEYS.NOTES),
+      booksSaved: getStoredArray(STORAGE_KEYS.BOOKS_SAVED),
+      booksRead: getStoredArray(STORAGE_KEYS.BOOKS_READ),
       game: {
         coins: localStorage.getItem("game_coins") || "0",
         xp: localStorage.getItem("game_xp") || "0",
@@ -1368,7 +1515,7 @@ function setupSettings() {
     a.download = `janaka-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Đã xuất bản sao lưu JSON!", "success");
+    showToast("Đã xuất bản sao lưu học tập!", "success");
   });
 
   const importInput = document.getElementById("import-data-input");
@@ -1380,23 +1527,28 @@ function setupSettings() {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
+      if (parsed.prefs && typeof parsed.prefs === "object") savePrefs(parsed.prefs);
       if (Array.isArray(parsed.history)) setStoredJson(STORAGE_KEYS.HISTORY, parsed.history);
       if (Array.isArray(parsed.liked)) setStoredJson(STORAGE_KEYS.LIKED, parsed.liked);
       if (Array.isArray(parsed.watchLater)) setStoredJson(STORAGE_KEYS.WATCH_LATER, parsed.watchLater);
       if (Array.isArray(parsed.completed)) setStoredJson(STORAGE_KEYS.COMPLETED, parsed.completed);
       if (parsed.notes && typeof parsed.notes === "object") setStoredJson(STORAGE_KEYS.NOTES, parsed.notes);
+      if (Array.isArray(parsed.booksSaved)) setStoredJson(STORAGE_KEYS.BOOKS_SAVED, parsed.booksSaved);
+      if (Array.isArray(parsed.booksRead)) setStoredJson(STORAGE_KEYS.BOOKS_READ, parsed.booksRead);
       updateHomeProgressStat();
       renderCompletedBadges();
-      showToast("Đã nhập dữ liệu sao lưu thành công!", "success");
+      refreshSettingsStats();
+      if (bookLibraryInitialized) renderBookLibrary();
+      showToast("Đã nhập bản sao lưu thành công!", "success");
     } catch {
-      showToast("File JSON sao lưu không hợp lệ.", "error");
+      showToast("Tệp sao lưu không hợp lệ.", "error");
     } finally {
       e.target.value = "";
     }
   });
 
   document.getElementById("clear-all-data")?.addEventListener("click", () => {
-    if (!confirm("Bạn có chắc muốn xóa TẤT CẢ dữ liệu học tập cục bộ?")) return;
+    if (!confirm("Bạn có chắc muốn xóa TẤT CẢ dữ liệu học tập trên thiết bị này?")) return;
     Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
     ["game_coins", "game_xp", "game_streak", "game_level", "game_last_played"].forEach((k) =>
       localStorage.removeItem(k)
@@ -1405,27 +1557,632 @@ function setupSettings() {
     setTimeout(() => location.reload(), 600);
   });
 
-  refreshSettingsStatus();
+  refreshSettingsStats();
 }
 
-// --- 3D BOOK LIBRARY (SINGLE BINDING + JAVA ADDED) ---
+// --- 3D BOOK LIBRARY (16 REAL CLASSIC PROGRAMMING BOOKS, 60FPS CSS 3D) ---
+
+const BOOK_SHELVES = [
+  { id: "foundations", title: "Nền tảng & Tư duy Lập trình" },
+  { id: "web", title: "JavaScript & Phát triển Web" },
+  { id: "python-ai", title: "Python & Trí tuệ Nhân tạo" },
+  { id: "systems", title: "Hệ thống, Ngôn ngữ & Dữ liệu" },
+];
+
+const BOOKS_CATALOG = [
+  {
+    id: "clean-code",
+    shelf: "foundations",
+    title: "Clean Code",
+    spineTitle: "Clean Code",
+    author: "Robert C. Martin",
+    year: 2008,
+    pages: 464,
+    level: "Cơ bản – Trung cấp",
+    edition: "Kinh điển",
+    free: false,
+    colors: ["#1f4e79", "#0f2740"],
+    ink: "#f7fbff",
+    url: "https://www.pearson.com/en-us/subject-catalog/p/clean-code-a-handbook-of-agile-software-craftsmanship/P200000009044",
+    sourceLabel: "Pearson Education",
+    summary: "Cẩm nang thực tiễn giúp bạn viết mã rõ ràng, dễ đọc và dễ bảo trì thông qua đặt tên chuẩn, chia nhỏ hàm, xử lý lỗi sạch và tái cấu trúc từng bước.",
+    highlights: [
+      "Nguyên tắc đặt tên biến, hàm, lớp dễ hiểu và nhất quán",
+      "Cách tách nhỏ hàm để mỗi hàm chỉ làm đúng một việc",
+      "Nhận diện “code smells” và kỹ thuật cải thiện mã an toàn",
+      "Tư duy viết Unit Test sạch để tự tin bảo trì",
+    ],
+    quote: "“Code sạch luôn trông như được viết bởi một người thực sự quan tâm đến nó.”",
+    snippet: "function calculateTotal(items) {\n  return items.reduce((s, i) => s + i.price, 0);\n}",
+  },
+  {
+    id: "pragmatic-programmer",
+    shelf: "foundations",
+    title: "The Pragmatic Programmer",
+    spineTitle: "Pragmatic Programmer",
+    author: "David Thomas & Andrew Hunt",
+    year: 2019,
+    pages: 352,
+    level: "Mọi cấp độ",
+    edition: "Ấn bản 20 năm",
+    free: false,
+    colors: ["#7c2d12", "#431407"],
+    ink: "#fff7ed",
+    url: "https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/",
+    sourceLabel: "The Pragmatic Bookshelf",
+    summary: "Tập hợp những tư duy nghề nghiệp vượt thời gian giúp lập trình viên làm việc chủ động, thiết kế phần mềm linh hoạt và tránh bẫy bảo trì.",
+    highlights: [
+      "Nguyên lý DRY (Don't Repeat Yourself) & Orthogonality",
+      "Tự động hóa quy trình lặp lại và kiểm thử liên tục",
+      "Thiết kế theo hợp đồng, xử lý ngoại lệ thực dụng",
+      "Thói quen học tập và nâng cấp bộ công cụ cả đời",
+    ],
+    quote: "“Hãy chăm chút cho tay nghề của bạn mỗi ngày.”",
+    snippet: "// DRY: Một nguồn sự thật duy nhất\nconst TAX_RATE = 0.08;\nconst withTax = (p) => p * (1 + TAX_RATE);",
+  },
+  {
+    id: "refactoring",
+    shelf: "foundations",
+    title: "Refactoring",
+    spineTitle: "Refactoring 2nd",
+    author: "Martin Fowler",
+    year: 2018,
+    pages: 448,
+    level: "Trung cấp",
+    edition: "Ấn bản 2",
+    free: false,
+    colors: ["#6b2137", "#3d1020"],
+    ink: "#fdf2f5",
+    url: "https://martinfowler.com/books/refactoring.html",
+    sourceLabel: "martinfowler.com",
+    summary: "Hướng dẫn chi tiết cách cải thiện thiết kế bên trong của mã hiện có mà không làm thay đổi hành vi bên ngoài, minh họa hoàn toàn bằng JavaScript hiện đại.",
+    highlights: [
+      "Danh mục dấu hiệu mã xấu (Bad Smells) dễ áp dụng ngay",
+      "Các phép tái cấu trúc nhỏ: Extract Function, Split Phase",
+      "Giữ an toàn tuyệt đối bằng bộ kiểm thử tự động",
+      "Nâng cấp kiến trúc theo từng bước ngắn thay vì viết lại toàn bộ",
+    ],
+    quote: "“Ai cũng viết được mã máy hiểu; lập trình viên giỏi viết mã người hiểu.”",
+    snippet: "function price(order) {\n  return basePrice(order) - discount(order);\n}",
+  },
+  {
+    id: "pro-git",
+    shelf: "foundations",
+    title: "Pro Git",
+    spineTitle: "Pro Git 2nd",
+    author: "Scott Chacon & Ben Straub",
+    year: 2014,
+    pages: 512,
+    level: "Cơ bản – Nâng cao",
+    edition: "Miễn phí",
+    free: true,
+    colors: ["#b83a2d", "#732018"],
+    ink: "#fff8f5",
+    url: "https://git-scm.com/book/en/v2",
+    sourceLabel: "git-scm.com (Chính thức)",
+    summary: "Cuốn sách chính thức của Git: từ những lệnh cơ bản hàng ngày đến branching, rebasing, xử lý xung đột và cơ chế lưu trữ nội bộ.",
+    highlights: [
+      "Làm chủ branch, merge, rebase và cherry-pick",
+      "Làm việc nhóm hiệu quả với Pull Request & Git workflows",
+      "Khôi phục lỗi an toàn bằng reflog, revert và stash",
+      "Hiểu sâu cấu trúc commit, tree, blob của Git",
+    ],
+    quote: "“Git không chỉ lưu thay đổi — nó lưu toàn bộ ảnh chụp dự án.”",
+    snippet: "git switch -c feat/book-library\ngit add . && git commit -m \"feat: add 3d shelf\"",
+  },
+  {
+    id: "eloquent-js",
+    shelf: "web",
+    title: "Eloquent JavaScript",
+    spineTitle: "Eloquent JS",
+    author: "Marijn Haverbeke",
+    year: 2024,
+    pages: 450,
+    level: "Cơ bản – Trung cấp",
+    edition: "Ấn bản 4",
+    free: true,
+    colors: ["#c89b14", "#7a5c05"],
+    ink: "#1e1603",
+    url: "https://eloquentjavascript.net/",
+    sourceLabel: "eloquentjavascript.net",
+    summary: "Một trong những cuốn sách hay nhất để hiểu bản chất JavaScript, kết hợp lý thuyết súc tích với bài tập tương tác và dự án mini sáng tạo.",
+    highlights: [
+      "Hàm bậc cao (Higher-Order Functions), Closure & Prototype",
+      "Lập trình bất đồng bộ với Promise & Async/Await",
+      "Thao tác DOM, xử lý sự kiện và Canvas trên trình duyệt",
+      "Thực hành ngay các dự án nhỏ sau mỗi chương",
+    ],
+    quote: "“Lập trình vừa là kỹ thuật chính xác, vừa là nghệ thuật tạo thế giới.”",
+    snippet: "const double = (xs) => xs.map((n) => n * 2);\nconsole.log(double([1, 2, 3]));",
+  },
+  {
+    id: "ydkjs",
+    shelf: "web",
+    title: "You Don't Know JS Yet",
+    spineTitle: "YDKJS Yet",
+    author: "Kyle Simpson",
+    year: 2020,
+    pages: 145,
+    level: "Trung cấp – Nâng cao",
+    edition: "Get Started",
+    free: true,
+    colors: ["#262626", "#111111"],
+    ink: "#f7df1e",
+    url: "https://github.com/getify/You-Dont-Know-JS",
+    sourceLabel: "GitHub (Tác giả)",
+    summary: "Đào sâu vào cơ chế hoạt động thực sự bên dưới JavaScript: scope, closure, `this`, prototype và ép kiểu — giúp bạn thôi “đoán mò” khi debug.",
+    highlights: [
+      "Hiểu đúng Lexical Scope, Hoisting và Temporal Dead Zone",
+      "Cơ chế ràng buộc `this` và chuỗi Prototype",
+      "Tránh các bẫy phổ biến về ép kiểu và so sánh",
+      "Đọc miễn phí trọn bộ mã nguồn mở trên GitHub",
+    ],
+    quote: "“Đừng chỉ dùng JavaScript theo thói quen — hãy hiểu vì sao nó chạy vậy.”",
+    snippet: "function makeAdder(x) {\n  return (y) => x + y; // Closure giữ biến x\n}",
+  },
+  {
+    id: "js-info",
+    shelf: "web",
+    title: "The Modern JavaScript Tutorial",
+    spineTitle: "javascript.info",
+    author: "Ilya Kantor",
+    year: 2024,
+    pages: 900,
+    level: "Cơ bản – Nâng cao",
+    edition: "Cập nhật liên tục",
+    free: true,
+    colors: ["#9e3322", "#5c1b11"],
+    ink: "#fff6f2",
+    url: "https://javascript.info/",
+    sourceLabel: "javascript.info",
+    summary: "Tài liệu tra cứu và học tập JavaScript hiện đại toàn diện nhất trên web, trình bày mạch lạc từ cú pháp cơ bản đến DOM, Fetch, Modules và Animation.",
+    highlights: [
+      "Giải thích rõ ràng Event Loop, Microtask và Async/Await",
+      "Chương chuyên sâu về Browser, DOM, Storage và Network",
+      "Hàng trăm bài tập thực hành có lời giải từng bước",
+      "Tra cứu nhanh, cập nhật chuẩn ECMAScript mới",
+    ],
+    quote: "“Học chắc từng khái niệm nhỏ sẽ mở khóa mọi framework lớn.”",
+    snippet: "const res = await fetch('/api/books');\nconst books = await res.json();",
+  },
+  {
+    id: "learning-ts",
+    shelf: "web",
+    title: "Learning TypeScript",
+    spineTitle: "Learning TS",
+    author: "Josh Goldberg",
+    year: 2022,
+    pages: 320,
+    level: "Cơ bản – Trung cấp",
+    edition: "O'Reilly",
+    free: false,
+    colors: ["#1e5aa8", "#103263"],
+    ink: "#eef6ff",
+    url: "https://www.learningtypescript.com/",
+    sourceLabel: "learningtypescript.com",
+    summary: "Lộ trình thực tế giúp chuyển từ JavaScript sang TypeScript mượt mà: làm chủ hệ thống kiểu tĩnh, narrowing, generics và cấu hình dự án.",
+    highlights: [
+      "Type inference, union types và type narrowing hiệu quả",
+      "Viết Interface, Object Types và Generics gọn gàng",
+      "Hiểu `tsconfig.json` để tránh lỗi cấu hình khó hiểu",
+      "Bắt lỗi ngay lúc viết mã thay vì lúc chạy production",
+    ],
+    quote: "“TypeScript là tấm lưới an toàn giúp bạn refactor với sự tự tin.”",
+    snippet: "type Book = { id: string; title: string; free: boolean };",
+  },
+  {
+    id: "automate-python",
+    shelf: "python-ai",
+    title: "Automate the Boring Stuff with Python",
+    spineTitle: "Automate Python",
+    author: "Al Sweigart",
+    year: 2020,
+    pages: 592,
+    level: "Cơ bản",
+    edition: "Ấn bản 2",
+    free: true,
+    colors: ["#2b6f4e", "#163d2a"],
+    ink: "#f2fbf6",
+    url: "https://automatetheboringstuff.com/",
+    sourceLabel: "automatetheboringstuff.com",
+    summary: "Học Python qua các bài toán thực tế ngay lập tức: xử lý Excel, PDF, đổi tên hàng loạt tệp, cào dữ liệu web và tự động gửi email.",
+    highlights: [
+      "Cú pháp Python thân thiện cho người mới bắt đầu từ số 0",
+      "Biểu thức chính quy (Regex) và xử lý tệp tin tự động",
+      "Làm việc với CSV, JSON, bảng tính và web scraping",
+      "Tiết kiệm hàng giờ thao tác lặp lại mỗi tuần",
+    ],
+    quote: "“Nếu bạn làm việc gì đó lặp lại hơn ba lần, hãy để Python làm thay.”",
+    snippet: "from pathlib import Path\nfor p in Path('.').glob('*.txt'): print(p.name)",
+  },
+  {
+    id: "think-python",
+    shelf: "python-ai",
+    title: "Think Python",
+    spineTitle: "Think Python 3rd",
+    author: "Allen B. Downey",
+    year: 2024,
+    pages: 330,
+    level: "Cơ bản",
+    edition: "Ấn bản 3",
+    free: true,
+    colors: ["#31577e", "#1a3048"],
+    ink: "#f3f8ff",
+    url: "https://allendowney.github.io/ThinkPython/",
+    sourceLabel: "GitHub Pages (Tác giả)",
+    summary: "Dạy bạn cách tư duy như một nhà khoa học máy tính bằng ngôn ngữ Python — ngắn gọn, logic và đi kèm notebook tương tác.",
+    highlights: [
+      "Xây dựng tư duy phân rã bài toán và đệ quy",
+      "Hiểu rõ hàm, cấu trúc list, dict, tuple và class",
+      "Phát triển kỹ năng debug có hệ thống",
+      "Đọc trực tuyến miễn phí ấn bản mới nhất",
+    ],
+    quote: "“Mục tiêu không chỉ là học Python — mà là học cách suy nghĩ giải quyết vấn đề.”",
+    snippet: "def factorial(n):\n    return 1 if n <= 1 else n * factorial(n - 1)",
+  },
+  {
+    id: "d2l",
+    shelf: "python-ai",
+    title: "Dive into Deep Learning",
+    spineTitle: "D2L Deep Learning",
+    author: "Aston Zhang, Zachary Lipton, Mu Li & Alex Smola",
+    year: 2023,
+    pages: 1100,
+    level: "Trung cấp – Nâng cao",
+    edition: "Tương tác",
+    free: true,
+    colors: ["#4f378b", "#2a1a52"],
+    ink: "#f6f2ff",
+    url: "https://d2l.ai/",
+    sourceLabel: "d2l.ai (Mã nguồn mở)",
+    summary: "Giáo trình Deep Learning được hơn 500 trường đại học sử dụng, kết hợp toán học trực quan với mã PyTorch chạy ngay được.",
+    highlights: [
+      "Nền tảng đại số tuyến tính, xác suất và tối ưu hóa",
+      "CNN, RNN, Attention và kiến trúc Transformer",
+      "Minh họa song song công thức và mã thực thi",
+      "Miễn phí toàn bộ nội dung và notebook",
+    ],
+    quote: "“Cách tốt nhất để hiểu Deep Learning là tự tay huấn luyện mô hình.”",
+    snippet: "import torch\ny = torch.nn.Linear(128, 10)(torch.randn(4, 128))",
+  },
+  {
+    id: "fluent-python",
+    shelf: "python-ai",
+    title: "Fluent Python",
+    spineTitle: "Fluent Python 2nd",
+    author: "Luciano Ramalho",
+    year: 2022,
+    pages: 1014,
+    level: "Trung cấp – Nâng cao",
+    edition: "Ấn bản 2",
+    free: false,
+    colors: ["#35648c", "#1d3850"],
+    ink: "#f2f8fd",
+    url: "https://fluentpython.com/",
+    sourceLabel: "fluentpython.com",
+    summary: "Giúp bạn viết mã Python chuẩn “Pythonic”, khai thác tối đa Data Model, generator, decorator, type hints và lập trình bất đồng bộ `asyncio`.",
+    highlights: [
+      "Hiểu sâu giao thức Dunder methods & Python Data Model",
+      "Tối ưu bộ nhớ bằng Iterators, Generators và Comprehensions",
+      "Thiết kế Decorator và Context Manager tinh gọn",
+      "Xử lý đồng thời với `asyncio`, threads và processes",
+    ],
+    quote: "“Tận dụng sức mạnh tự nhiên của ngôn ngữ giúp mã ngắn hơn và chạy nhanh hơn.”",
+    snippet: "squares = (x * x for x in range(10) if x % 2 == 0)",
+  },
+  {
+    id: "ddia",
+    shelf: "systems",
+    title: "Designing Data-Intensive Applications",
+    spineTitle: "DDIA",
+    author: "Martin Kleppmann",
+    year: 2017,
+    pages: 616,
+    level: "Nâng cao",
+    edition: "Kinh điển",
+    free: false,
+    colors: ["#9a2c24", "#591611"],
+    ink: "#fff5f4",
+    url: "https://dataintensive.net/",
+    sourceLabel: "dataintensive.net",
+    summary: "Tác phẩm nền tảng cho mọi kỹ sư backend và hệ thống phân tán: giải thích rõ cơ chế database, index, replication, partitioning và consistency.",
+    highlights: [
+      "So sánh SQL, NoSQL, B-Tree và LSM-Tree thực tế",
+      "Replication, Sharding và xử lý sự cố mạng",
+      "Transaction, Isolation levels và Consensus",
+      "Kiến trúc Batch & Stream Processing quy mô lớn",
+    ],
+    quote: "“Độ tin cậy, khả năng mở rộng và dễ bảo trì là ba trụ cột của hệ thống dữ liệu.”",
+    snippet: "CREATE INDEX idx_videos_cat ON videos(category, created_at DESC);",
+  },
+  {
+    id: "ostep",
+    shelf: "systems",
+    title: "Operating Systems: Three Easy Pieces",
+    spineTitle: "OSTEP",
+    author: "Remzi & Andrea Arpaci-Dusseau",
+    year: 2018,
+    pages: 750,
+    level: "Trung cấp",
+    edition: "Miễn phí",
+    free: true,
+    colors: ["#2e6a6a", "#173c3c"],
+    ink: "#f0fbfb",
+    url: "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    sourceLabel: "UW–Madison (Miễn phí)",
+    summary: "Giáo trình Hệ điều hành nổi tiếng thế giới với cách kể chuyện gần gũi, giải mã 3 trụ cột: Ảo hóa (Virtualization), Đồng thời (Concurrency) và Lưu trữ (Persistence).",
+    highlights: [
+      "Lập lịch CPU, Virtual Memory và phân trang bộ nhớ",
+      "Locks, Semaphores, Condition Variables và tránh Deadlock",
+      "Cơ chế File System, Journaling và RAID",
+      "Toàn bộ chương PDF phát hành miễn phí từ tác giả",
+    ],
+    quote: "“Hiểu hệ điều hành là hiểu cách mọi dòng code thực sự chạy trên phần cứng.”",
+    snippet: "pthread_mutex_lock(&lock);\ncounter++;\npthread_mutex_unlock(&lock);",
+  },
+  {
+    id: "crafting-interpreters",
+    shelf: "systems",
+    title: "Crafting Interpreters",
+    spineTitle: "Crafting Interpreters",
+    author: "Robert Nystrom",
+    year: 2021,
+    pages: 640,
+    level: "Trung cấp – Nâng cao",
+    edition: "Miễn phí",
+    free: true,
+    colors: ["#7b4b2a", "#452815"],
+    ink: "#fff8f1",
+    url: "https://github.com/munificent/craftinginterpreters",
+    sourceLabel: "GitHub (Tác giả)",
+    summary: "Hướng dẫn tự tay xây dựng một ngôn ngữ lập trình hoàn chỉnh từ đầu tới cuối — đầy ắp hình minh họa đẹp và giải thích cực kỳ dễ hiểu.",
+    highlights: [
+      "Scanning, Parsing, AST và xây dựng Tree-walk Interpreter",
+      "Thiết kế Bytecode Virtual Machine & Hash Table",
+      "Cài đặt bộ dọn rác (Garbage Collector) thực tế",
+      "Phát triển tư duy sâu về cách ngôn ngữ lập trình vận hành",
+    ],
+    quote: "“Chẳng có phép thuật nào trong trình biên dịch — chỉ là những ý tưởng rất thông minh.”",
+    snippet: "expr → equality → comparison → term → factor → primary",
+  },
+  {
+    id: "rust-book",
+    shelf: "systems",
+    title: "The Rust Programming Language",
+    spineTitle: "The Rust Book",
+    author: "Steve Klabnik & Carol Nichols",
+    year: 2023,
+    pages: 560,
+    level: "Trung cấp",
+    edition: "Chính thức",
+    free: true,
+    colors: ["#b34c22", "#63280f"],
+    ink: "#fff6f2",
+    url: "https://doc.rust-lang.org/book/",
+    sourceLabel: "doc.rust-lang.org",
+    summary: "Cuốn sách chính thức của Rust dẫn dắt bạn làm chủ Ownership, Borrowing, Lifetimes và viết phần mềm hệ thống nhanh, an toàn bộ nhớ.",
+    highlights: [
+      "Cơ chế Ownership & Borrow Checker không cần Garbage Collector",
+      "Enum, Pattern Matching và xử lý lỗi tường minh với `Result`",
+      "Xây dựng ứng dụng dòng lệnh & Web Server đa luồng",
+      "Đọc miễn phí, luôn cập nhật theo phiên bản Rust mới",
+    ],
+    quote: "“Khi mã Rust biên dịch thành công, rất nhiều lớp lỗi đã bị loại bỏ từ sớm.”",
+    snippet: "fn main() {\n    let msg = String::from(\"Xin chào Rust!\");\n    println!(\"{msg}\");\n}",
+  },
+];
+
+function getSavedBookIds() {
+  return new Set(getStoredArray(STORAGE_KEYS.BOOKS_SAVED));
+}
+
+function getReadBookIds() {
+  return new Set(getStoredArray(STORAGE_KEYS.BOOKS_READ));
+}
+
+function toggleBookFlag(storageKey, bookId) {
+  const list = getStoredArray(storageKey);
+  const idx = list.indexOf(bookId);
+  let active = false;
+  if (idx >= 0) {
+    list.splice(idx, 1);
+  } else {
+    list.push(bookId);
+    active = true;
+  }
+  setStoredJson(storageKey, list);
+  return active;
+}
+
+function updateLibraryProgress() {
+  const pill = document.getElementById("library-progress-pill");
+  if (!pill) return;
+  const readCount = BOOKS_CATALOG.filter((b) => getReadBookIds().has(b.id)).length;
+  const span = pill.querySelector("span:last-child");
+  if (span) span.textContent = `${readCount}/${BOOKS_CATALOG.length} đã đọc`;
+}
+
+function buildBook3DCardHtml(book, savedSet, readSet) {
+  const isSaved = savedSet.has(book.id);
+  const isRead = readSet.has(book.id);
+  const badges = [
+    isRead
+      ? `<span class="book3d-mini-badge read" title="Đã đọc"><span class="material-icons" aria-hidden="true">check</span></span>`
+      : "",
+    isSaved
+      ? `<span class="book3d-mini-badge" title="Đã lưu yêu thích"><span class="material-icons" aria-hidden="true">favorite</span></span>`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("");
+
+  return `
+    <button
+      type="button"
+      class="book3d-slot"
+      data-book-id="${escapeHtml(book.id)}"
+      aria-label="Mở sách ${escapeHtml(book.title)} của ${escapeHtml(book.author)}"
+    >
+      <div class="book3d-object" style="--c1:${book.colors[0]};--c2:${book.colors[1]};--book-ink:${book.ink};">
+        ${badges ? `<div class="book3d-status-badges">${badges}</div>` : ""}
+        <div class="book3d-spine"><span>${escapeHtml(book.spineTitle)}</span></div>
+        <div class="book3d-top-pages" aria-hidden="true"></div>
+        <div class="book3d-pages" aria-hidden="true"></div>
+        <div class="book3d-front">
+          <div class="book3d-tag-row">
+            <span class="book3d-edition">${escapeHtml(book.edition)}</span>
+            ${book.free ? `<span class="book3d-free-dot">FREE</span>` : ""}
+          </div>
+          <div class="book3d-title-wrap">
+            <div class="book3d-title">${escapeHtml(book.title)}</div>
+          </div>
+          <div class="book3d-author">${escapeHtml(book.author)}</div>
+        </div>
+      </div>
+      <div class="book3d-caption">
+        <strong>${escapeHtml(book.title)}</strong>
+        <span>${book.year} · ${book.pages} trang</span>
+      </div>
+    </button>
+  `;
+}
+
+function renderBookLibrary() {
+  const container = document.getElementById("library-3d-shelves");
+  const emptyEl = document.getElementById("library-empty");
+  const metaEl = document.getElementById("library-result-meta");
+  if (!container) return;
+
+  const savedSet = getSavedBookIds();
+  const readSet = getReadBookIds();
+  const q = bookSearchTerm.trim().toLowerCase();
+
+  const filtered = BOOKS_CATALOG.filter((book) => {
+    if (bookActiveFilter === "free" && !book.free) return false;
+    if (bookActiveFilter === "saved" && !savedSet.has(book.id) && !readSet.has(book.id)) return false;
+    if (
+      ["foundations", "web", "python-ai", "systems"].includes(bookActiveFilter) &&
+      book.shelf !== bookActiveFilter
+    ) {
+      return false;
+    }
+    if (!q) return true;
+    const hay = `${book.title} ${book.author} ${book.summary} ${book.edition} ${book.level}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  updateLibraryProgress();
+
+  if (metaEl) {
+    metaEl.textContent =
+      q || bookActiveFilter !== "all"
+        ? `Hiển thị ${filtered.length}/${BOOKS_CATALOG.length} cuốn sách`
+        : `${BOOKS_CATALOG.length} đầu sách tuyển chọn trên 4 kệ chủ đề`;
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = "";
+    if (emptyEl) emptyEl.style.display = "block";
+    return;
+  }
+
+  if (emptyEl) emptyEl.style.display = "none";
+
+  const showGrouped = bookActiveFilter === "all" && !q;
+  if (showGrouped) {
+    container.innerHTML = BOOK_SHELVES.map((shelf) => {
+      const items = filtered.filter((b) => b.shelf === shelf.id);
+      if (!items.length) return "";
+      return `
+        <section class="book-shelf-3d" aria-label="${escapeHtml(shelf.title)}">
+          <div class="book-shelf-header">
+            <h3>${escapeHtml(shelf.title)}</h3>
+            <span>${items.length} cuốn</span>
+          </div>
+          <div class="books-3d-grid">
+            ${items.map((b) => buildBook3DCardHtml(b, savedSet, readSet)).join("")}
+          </div>
+        </section>
+      `;
+    }).join("");
+  } else {
+    const activeChipText =
+      document.querySelector(".library-chip.active")?.textContent?.trim() || "Kết quả lọc";
+    const heading = q ? `Kết quả cho “${bookSearchTerm.trim()}”` : activeChipText;
+    container.innerHTML = `
+      <section class="book-shelf-3d" aria-label="${escapeHtml(heading)}">
+        <div class="book-shelf-header">
+          <h3>${escapeHtml(heading)}</h3>
+          <span>${filtered.length} cuốn</span>
+        </div>
+        <div class="books-3d-grid">
+          ${filtered.map((b) => buildBook3DCardHtml(b, savedSet, readSet)).join("")}
+        </div>
+      </section>
+    `;
+  }
+}
 
 function initializeBookLibrary() {
-  if (bookLibraryInitialized) return;
-  const books = document.querySelectorAll(".book");
+  if (bookLibraryInitialized) {
+    renderBookLibrary();
+    return;
+  }
+  const container = document.getElementById("library-3d-shelves");
   const bookModal = document.getElementById("book-modal");
   const closeModal = document.getElementById("close-book-modal-btn");
-  if (!books.length || !bookModal) return;
+  const searchInput = document.getElementById("book-search-input");
+  const clearBtn = document.getElementById("book-search-clear");
+  const chipsWrap = document.getElementById("book-filter-chips");
+  const resetBtn = document.getElementById("library-reset-btn");
+  if (!container || !bookModal) return;
 
-  books.forEach((book) => {
-    const open = () => showBookContent(book.getAttribute("data-language"));
-    book.addEventListener("click", open);
-    book.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        open();
-      }
+  // Delegated click handler on 3D shelf
+  container.addEventListener("click", (e) => {
+    const slot = e.target.closest(".book3d-slot");
+    if (!slot) return;
+    showBookContent(slot.dataset.bookId);
+  });
+
+  // Search with instant clear button
+  searchInput?.addEventListener("input", () => {
+    bookSearchTerm = searchInput.value;
+    if (clearBtn) clearBtn.style.display = bookSearchTerm ? "inline-flex" : "none";
+    renderBookLibrary();
+  });
+
+  clearBtn?.addEventListener("click", () => {
+    bookSearchTerm = "";
+    if (searchInput) searchInput.value = "";
+    clearBtn.style.display = "none";
+    renderBookLibrary();
+    searchInput?.focus();
+  });
+
+  // Filter chips
+  chipsWrap?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".library-chip");
+    if (!chip) return;
+    bookActiveFilter = chip.dataset.filter || "all";
+    chipsWrap.querySelectorAll(".library-chip").forEach((c) => {
+      const isActive = c === chip;
+      c.classList.toggle("active", isActive);
+      c.setAttribute("aria-selected", String(isActive));
     });
+    renderBookLibrary();
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    bookSearchTerm = "";
+    bookActiveFilter = "all";
+    if (searchInput) searchInput.value = "";
+    if (clearBtn) clearBtn.style.display = "none";
+    chipsWrap?.querySelectorAll(".library-chip").forEach((c) => {
+      const isActive = c.dataset.filter === "all";
+      c.classList.toggle("active", isActive);
+      c.setAttribute("aria-selected", String(isActive));
+    });
+    renderBookLibrary();
   });
 
   closeModal?.addEventListener("click", closeBookModal);
@@ -1434,6 +2191,7 @@ function initializeBookLibrary() {
   });
 
   bookLibraryInitialized = true;
+  renderBookLibrary();
 }
 
 function closeBookModal() {
@@ -1441,29 +2199,199 @@ function closeBookModal() {
   if (bookModal) bookModal.style.display = "none";
 }
 
-function showBookContent(language) {
+function showBookContent(bookId) {
   const bookModal = document.getElementById("book-modal");
   const bookContent = document.getElementById("book-content");
   if (!bookModal || !bookContent) return;
 
-  const BOOKS = {
-    c: `<h2>Ngôn ngữ lập trình C</h2><p><strong>C</strong> là ngôn ngữ lập trình hệ thống mạnh mẽ do Dennis Ritchie phát triển năm 1972.</p><h3>Khái niệm cốt lõi</h3><ul><li>Biến & kiểu dữ liệu: <code>int</code>, <code>float</code>, <code>char</code>, <code>double</code></li><li>Cấu trúc điều khiển: <code>if-else</code>, <code>for</code>, <code>while</code>, <code>switch</code></li><li>Con trỏ & quản lý bộ nhớ (<code>malloc</code>/<code>free</code>)</li></ul><pre><code>#include &lt;stdio.h&gt;\n\nint main() {\n    printf("Hello, World!\\n");\n    return 0;\n}</code></pre>`,
-    python: `<h2>Python</h2><p><strong>Python</strong> nổi bật với cú pháp rõ ràng, hệ sinh thái phong phú cho AI, Backend và Automation.</p><h3>Ví dụ cơ bản</h3><pre><code>def greet(name: str) -&gt; str:\n    return f"Hello, {name}!"\n\nprint(greet("Coder"))</code></pre><h3>Ứng dụng</h3><ul><li>AI / Machine Learning & Data Science</li><li>Web Backend (Django, FastAPI, Flask)</li><li>Automation & Scripting</li></ul>`,
-    javascript: `<h2>JavaScript</h2><p><strong>JavaScript</strong> là ngôn ngữ trung tâm của Web hiện đại (Frontend &amp; Backend với Node.js).</p><h3>Ví dụ ES6+</h3><pre><code>const greet = (name) =&gt; \`Hello, \${name}!\`;\nconst user = { name: "Janaka", role: "Developer" };\nconsole.log(greet(user.name));</code></pre><h3>Nên học tiếp</h3><ul><li>DOM, Events, Fetch &amp; Async/Await</li><li>TypeScript, React / Vue, Node.js</li></ul>`,
-    java: `<h2>Java</h2><p><strong>Java</strong> là ngôn ngữ hướng đối tượng (OOP) mạnh mẽ, chạy đa nền tảng nhờ JVM, rất phổ biến trong hệ thống doanh nghiệp &amp; Android.</p><h3>Khái niệm cốt lõi</h3><ul><li>OOP: Encapsulation, Inheritance, Polymorphism, Abstraction</li><li>Collections Framework (<code>List</code>, <code>Set</code>, <code>Map</code>)</li><li>Spring Boot cho REST API &amp; Microservices</li></ul><pre><code>public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java!");\n    }\n}</code></pre>`,
-    html: `<h2>HTML5</h2><p><strong>HTML5</strong> định nghĩa cấu trúc và ngữ nghĩa của trang web.</p><pre><code>&lt;!DOCTYPE html&gt;\n&lt;html lang="vi"&gt;\n  &lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;Janaka&lt;/title&gt;&lt;/head&gt;\n  &lt;body&gt;&lt;main&gt;&lt;h1&gt;Chào mừng!&lt;/h1&gt;&lt;/main&gt;&lt;/body&gt;\n&lt;/html&gt;</code></pre>`,
-    css: `<h2>CSS3</h2><p><strong>CSS3</strong> tạo bố cục, màu sắc, hiệu ứng và giao diện Responsive với Flexbox, Grid và Custom Properties.</p><pre><code>.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));\n  gap: 20px;\n}</code></pre>`,
-    react: `<h2>React</h2><p><strong>React</strong> xây dựng giao diện dựa trên Component và quản lý trạng thái bằng Hooks.</p><pre><code>import { useState } from 'react';\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return &lt;button onClick={() =&gt; setCount(c =&gt; c + 1)}&gt;Count: {count}&lt;/button&gt;;\n}</code></pre>`,
-    node: `<h2>Node.js</h2><p><strong>Node.js</strong> chạy JavaScript phía server với mô hình I/O bất đồng bộ hiệu năng cao.</p><pre><code>const http = require('http');\nhttp.createServer((req, res) =&gt; {\n  res.writeHead(200, { 'Content-Type': 'text/plain' });\n  res.end('Hello from Node.js!\\n');\n}).listen(3000);</code></pre>`,
-    algorithms: `<h2>Thuật toán (DSA)</h2><p><strong>Cấu trúc dữ liệu &amp; Thuật toán</strong> là nền tảng tối ưu hiệu năng chương trình.</p><pre><code>function binarySearch(arr, target) {\n  let left = 0, right = arr.length - 1;\n  while (left &lt;= right) {\n    const mid = Math.floor((left + right) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] &lt; target) left = mid + 1;\n    else right = mid - 1;\n  }\n  return -1;\n}</code></pre>`,
-    database: `<h2>Cơ sở dữ liệu</h2><p>Kết hợp SQL (PostgreSQL, MySQL) cho dữ liệu quan hệ và NoSQL (MongoDB, Redis) cho dữ liệu linh hoạt/cache.</p><pre><code>SELECT u.name, COUNT(o.id) AS total_orders\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.id;</code></pre>`,
-    security: `<h2>An ninh mạng (Web Security)</h2><p>Bảo vệ ứng dụng khỏi XSS, CSRF, SQL Injection, Path Traversal và rò rỉ dữ liệu nhạy cảm.</p><ul><li>Luôn validate &amp; sanitize đầu vào phía server</li><li>Hash mật khẩu bằng bcrypt/Argon2</li><li>Áp dụng phân quyền, rate limit &amp; HTTPS</li></ul>`,
-    ai: `<h2>Trí tuệ nhân tạo (AI / ML)</h2><p>Tìm hiểu Machine Learning, Deep Learning, LLM và cách tích hợp AI an toàn vào sản phẩm thực tế.</p><ul><li>Thư viện phổ biến: PyTorch, scikit-learn, NumPy</li><li>Kỹ thuật LLM: Prompt Engineering, RAG, Embeddings</li></ul>`,
+  const book = BOOKS_CATALOG.find((b) => b.id === bookId);
+  if (!book) return;
+
+  const isSaved = getSavedBookIds().has(book.id);
+  const isRead = getReadBookIds().has(book.id);
+  const shelfInfo = BOOK_SHELVES.find((s) => s.id === book.shelf);
+  const safeExternalUrl = /^https:\/\//.test(book.url) ? book.url : "#";
+
+  bookContent.innerHTML = `
+    <div class="book-showcase-col">
+      <div class="book-showcase-stage" id="book-showcase-stage">
+        <div
+          class="showcase-book"
+          id="showcase-book"
+          style="--c1:${book.colors[0]};--c2:${book.colors[1]};--book-ink:${book.ink};"
+        >
+          <div class="showcase-spine"><span>${escapeHtml(book.spineTitle)}</span></div>
+          <div class="showcase-pages-edge" aria-hidden="true"></div>
+          <div class="showcase-page-right" aria-hidden="true">
+            <div>
+              <div class="showcase-page-label">Trích dẫn nổi bật</div>
+              <blockquote>${escapeHtml(book.quote)}</blockquote>
+            </div>
+            <pre class="showcase-page-code"><code>${escapeHtml(book.snippet)}</code></pre>
+            <div class="showcase-page-num">${book.year} · ${book.pages} tr.</div>
+          </div>
+          <div class="showcase-cover-pivot">
+            <div class="showcase-cover-front">
+              <div class="book3d-tag-row">
+                <span class="book3d-edition">${escapeHtml(book.edition)}</span>
+                ${book.free ? `<span class="book3d-free-dot">FREE</span>` : ""}
+              </div>
+              <div class="book3d-title-wrap">
+                <div class="book3d-title" style="font-size:19px;">${escapeHtml(book.title)}</div>
+              </div>
+              <div class="book3d-author" style="font-size:12px;">${escapeHtml(book.author)}</div>
+            </div>
+            <div class="showcase-cover-inner" aria-hidden="true">
+              <small>Thư viện Sách 3D · Janaka</small>
+              <strong>${escapeHtml(book.title)}</strong>
+              <span>${escapeHtml(book.author)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="book-3d-controls">
+        <button type="button" class="book-3d-btn" id="btn-book-open">
+          <span class="material-icons" aria-hidden="true">menu_book</span>
+          <span>Mở bìa 3D</span>
+        </button>
+        <button type="button" class="book-3d-btn" id="btn-book-spine">
+          <span class="material-icons" aria-hidden="true">view_in_ar</span>
+          <span>Xem gáy</span>
+        </button>
+        <button type="button" class="book-3d-btn active" id="btn-book-front">
+          <span class="material-icons" aria-hidden="true">crop_portrait</span>
+          <span>Bìa trước</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="book-detail-panel">
+      <div class="book-detail-badges">
+        <span class="book-badge">${escapeHtml(shelfInfo?.title || "Lập trình")}</span>
+        <span class="book-badge">${book.year}</span>
+        <span class="book-badge">${book.pages} trang</span>
+        <span class="book-badge">${escapeHtml(book.level)}</span>
+        ${book.free ? `<span class="book-badge free">Miễn phí đọc online</span>` : ""}
+      </div>
+
+      <h2 id="book-modal-title" class="book-detail-title">${escapeHtml(book.title)}</h2>
+      <p class="book-detail-author">Tác giả: <strong>${escapeHtml(book.author)}</strong></p>
+      <p class="book-detail-desc">${escapeHtml(book.summary)}</p>
+
+      <div class="book-highlights-box">
+        <h4>Bạn sẽ học được gì</h4>
+        <ul class="book-highlights">
+          ${book.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+        </ul>
+      </div>
+
+      <div class="book-detail-actions">
+        <a
+          href="${escapeHtml(safeExternalUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary"
+        >
+          <span class="material-icons" aria-hidden="true">open_in_new</span>
+          ${book.free ? "Đọc miễn phí (Chính thức)" : "Xem trang chính thức"}
+        </a>
+        <button
+          type="button"
+          id="btn-toggle-book-save"
+          class="btn-secondary"
+          aria-pressed="${String(isSaved)}"
+        >
+          <span class="material-icons" aria-hidden="true">${isSaved ? "favorite" : "favorite_border"}</span>
+          <span>${isSaved ? "Đã lưu" : "Yêu thích"}</span>
+        </button>
+        <button
+          type="button"
+          id="btn-toggle-book-read"
+          class="btn-secondary is-read"
+          aria-pressed="${String(isRead)}"
+        >
+          <span class="material-icons" aria-hidden="true">${isRead ? "check_circle" : "check_circle_outline"}</span>
+          <span>${isRead ? "Đã đọc xong" : "Đánh dấu đã đọc"}</span>
+        </button>
+      </div>
+
+      <p class="book-source-note">Nguồn phát hành chính thức: ${escapeHtml(book.sourceLabel)}.</p>
+    </div>
+  `;
+
+  const showcase = document.getElementById("showcase-book");
+  const stage = document.getElementById("book-showcase-stage");
+  const btnOpen = document.getElementById("btn-book-open");
+  const btnSpine = document.getElementById("btn-book-spine");
+  const btnFront = document.getElementById("btn-book-front");
+
+  const setBookView = (mode) => {
+    if (!showcase) return;
+    showcase.style.transform = "";
+    showcase.classList.toggle("is-open", mode === "open");
+    showcase.classList.toggle("show-spine", mode === "spine");
+    [btnOpen, btnSpine, btnFront].forEach((b) => b?.classList.remove("active"));
+    if (mode === "open") btnOpen?.classList.add("active");
+    else if (mode === "spine") btnSpine?.classList.add("active");
+    else btnFront?.classList.add("active");
   };
 
-  bookContent.innerHTML =
-    BOOKS[language] ||
-    `<h2>Thông tin đang được cập nhật</h2><p>Nội dung cho chủ đề này sẽ sớm được bổ sung.</p>`;
+  btnOpen?.addEventListener("click", () => {
+    setBookView(showcase?.classList.contains("is-open") ? "front" : "open");
+  });
+  btnSpine?.addEventListener("click", () => setBookView("spine"));
+  btnFront?.addEventListener("click", () => setBookView("front"));
+
+  // Gentle GPU-accelerated pointer tilt on desktop (disabled when reduced motion is active)
+  if (stage && showcase && window.matchMedia?.("(pointer: fine)").matches) {
+    let rafId = null;
+    stage.addEventListener("pointermove", (e) => {
+      if (
+        getPrefs().reduceMotion ||
+        showcase.classList.contains("is-open") ||
+        showcase.classList.contains("show-spine")
+      ) {
+        return;
+      }
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const rect = stage.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        showcase.style.transform = `rotateY(${(-18 + nx * 24).toFixed(1)}deg) rotateX(${(4 - ny * 16).toFixed(1)}deg)`;
+      });
+    });
+    stage.addEventListener("pointerleave", () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (!showcase.classList.contains("is-open") && !showcase.classList.contains("show-spine")) {
+        showcase.style.transform = "";
+      }
+    });
+  }
+
+  document.getElementById("btn-toggle-book-save")?.addEventListener("click", (e) => {
+    const active = toggleBookFlag(STORAGE_KEYS.BOOKS_SAVED, book.id);
+    const btn = e.currentTarget;
+    btn.setAttribute("aria-pressed", String(active));
+    btn.querySelector(".material-icons").textContent = active ? "favorite" : "favorite_border";
+    btn.querySelector("span:last-child").textContent = active ? "Đã lưu" : "Yêu thích";
+    renderBookLibrary();
+    refreshSettingsStats();
+    showToast(active ? "Đã lưu sách vào yêu thích!" : "Đã bỏ lưu sách.", "success");
+  });
+
+  document.getElementById("btn-toggle-book-read")?.addEventListener("click", (e) => {
+    const active = toggleBookFlag(STORAGE_KEYS.BOOKS_READ, book.id);
+    const btn = e.currentTarget;
+    btn.setAttribute("aria-pressed", String(active));
+    btn.querySelector(".material-icons").textContent = active ? "check_circle" : "check_circle_outline";
+    btn.querySelector("span:last-child").textContent = active ? "Đã đọc xong" : "Đánh dấu đã đọc";
+    renderBookLibrary();
+    refreshSettingsStats();
+    showToast(active ? "🎉 Đã đánh dấu đọc xong cuốn sách!" : "Đã bỏ đánh dấu đã đọc.", "success");
+  });
+
   bookModal.style.display = "flex";
 }
 
@@ -2214,7 +3142,7 @@ function setupGeminiChat() {
     const apiBase = getApiBaseUrl();
     if (!apiBase) {
       addMessage(
-        "ℹ️ Hiện đang chạy ở chế độ Offline (chưa cấu hình Backend). Vào mục Cài đặt để nhập địa chỉ server (ví dụ http://localhost:5000) và đăng nhập trước khi trò chuyện với Gemini AI.",
+        "ℹ️ Trợ lý học tập AI hiện chưa sẵn sàng trong chế độ học cục bộ. Bạn vẫn có thể xem video, ghi chú, đọc Thư viện Sách 3D và chơi Coding Games bình thường!",
         "system"
       );
       return;
@@ -2599,8 +3527,8 @@ function updateAccountView() {
 
   if (banner) {
     banner.textContent = apiBase
-      ? `Đã kết nối Backend: ${apiBase}`
-      : "Chế độ Offline: để đăng nhập/đăng ký Cloud & dùng Gemini AI, hãy cấu hình địa chỉ Backend tại mục Cài đặt.";
+      ? "Dịch vụ tài khoản trực tuyến đang sẵn sàng."
+      : "Bạn đang học ở chế độ riêng tư trên thiết bị — tiến độ, ghi chú và sách đã lưu đều được bảo quản tự động trên trình duyệt này.";
   }
 
   if (token && user) {
@@ -2653,7 +3581,7 @@ function initAccount() {
     e.preventDefault();
     const apiBase = getApiBaseUrl();
     if (!apiBase) {
-      showToast("Vui lòng cấu hình địa chỉ Backend trong Cài đặt trước.", "warning");
+      showToast("Tính năng đăng nhập trực tuyến hiện tạm chưa mở.", "info");
       return;
     }
     const email = e.target.email.value.trim();
@@ -2680,7 +3608,7 @@ function initAccount() {
     e.preventDefault();
     const apiBase = getApiBaseUrl();
     if (!apiBase) {
-      showToast("Vui lòng cấu hình địa chỉ Backend trong Cài đặt trước.", "warning");
+      showToast("Tính năng đăng ký trực tuyến hiện tạm chưa mở.", "info");
       return;
     }
     const username = e.target.username.value.trim();
