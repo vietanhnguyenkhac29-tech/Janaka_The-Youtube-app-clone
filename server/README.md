@@ -4,11 +4,12 @@
 
 ## 1. Cài đặt
 
-1.  Mở terminal tại thư mục `server`:
+1.  Cài đặt Node.js bản LTS (bao gồm npm) từ https://nodejs.org/. Nếu terminal đã mở trước khi cài, hãy đóng và mở lại terminal hoặc VS Code để cập nhật PATH.
+2.  Mở terminal tại thư mục gốc của dự án, sau đó vào thư mục `server`:
     ```bash
-    cd d:\Vanhleg\Vanhleg_code\Newbie-Code-main\Newbie-Code-main\server
+    cd server
     ```
-2.  Cài đặt các thư viện:
+3.  Cài đặt các thư viện:
     ```bash
     npm install
     ```
@@ -28,8 +29,9 @@
   npm run dev
   ```
 - Server sẽ chạy tại: `http://localhost:5000`
+- Nếu `npm` không được nhận diện, hãy xác nhận Node.js đã được cài và mở lại terminal.
 
 ## 4. Kiểm tra
 
 - API YouTube: `http://localhost:5000/api/youtube/trending`
-- API Gemini: `POST http://localhost:5000/api/gemini/chat` (Body: `{ "prompt": "Hello" }`)
+- API Gemini: `POST http://localhost:5000/api/gemini/chat` (Body: `{ "prompt": "Hello" }`). Endpoint này yêu cầu đăng nhập và header `Authorization: Bearer <token>`.

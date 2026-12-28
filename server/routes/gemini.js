@@ -7,4 +7,3 @@ const router = express.Router();
 router.post("/chat", protect, chatWithGemini);
 
 module.exports = router;
-chatWithGemini;

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="VietHub Resources - Kho tài liệu lập trình miễn phí trên Janaka Video: Frontend, Backend, Mobile, Database, DevOps và AI." />
+  <title>VietHub Resources - Kho Tài Liệu Lập Trình | Janaka</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg: #fbf3e8;
+      --surface: #fffaf3;
+      --surface-alt: #f4e6d6;
+      --ink: #3a241c;
+      --muted: #6f5a4f;
+      --line: #e7d5c0;
+      --accent: #c4473a;
+      --accent-deep: #9f3028;
+      --shadow: 0 10px 28px rgba(112, 67, 35, 0.1);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171311;
+      --surface: #221c19;
+      --surface-alt: #2e2520;
+      --ink: #f6ede4;
+      --muted: #c2b2a4;
+      --line: #3a302b;
+      --accent: #e06354;
+      --accent-deep: #f08374;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-top: 64px;
+      line-height: 1.6;
+    }
+
+    /* Header — fully responsive, zero overflow on 390px */
+    .res-header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 64px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 clamp(12px, 3vw, 36px);
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .header-search {
+      flex: 1 1 auto;
+      max-width: 480px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .header-search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      padding: 0 14px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .header-search button {
+      width: 42px;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      transition: background 150ms ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 1280px;
+      width: 100%;
+      margin: 24px auto 0;
+      padding: 0 clamp(14px, 3vw, 36px);
+    }
+
+    .hero-card {
+      padding: clamp(22px, 4vw, 40px);
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(120deg, var(--surface) 0%, var(--surface-alt) 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 640px;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 24px auto 48px;
+      padding: 0 clamp(14px, 3vw, 36px);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .breadcrumb a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 560px;
+    }
+
+    .search-box .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(196, 71, 58, 0.14);
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-deep);
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon {
+      font-size: 26px;
+      color: var(--accent);
+      width: 34px;
+      text-align: center;
+    }
+
+    .card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .card p {
+      flex: 1;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--accent-deep);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 150ms ease;
+    }
+
+    .card-link:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .no-result {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+
+    .no-result i {
+      font-size: 40px;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .heart-svg {
+      color: #dc2626;
+      vertical-align: -2px;
+    }
+
+    @media (max-width: 640px) {
+      .header-search {
+        display: none;
+      }
+      .brand span {
+        font-size: 17px;
+      }
+      .resource-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="res-header">
+    <a href="index.html" class="brand" aria-label="Về trang chủ Janaka">
+      <img src="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png" alt="Janaka Logo" width="30" height="30" />
+      <span>Janaka</span>
+    </a>
+
+    <form class="header-search" id="headerSearchForm" role="search">
+      <input type="search" id="headerSearchInput" placeholder="Tìm tài liệu công nghệ..." aria-label="Tìm kiếm tài liệu" />
+      <button type="submit" aria-label="Tìm kiếm">
+        <span class="material-icons" aria-hidden="true">search</span>
+      </button>
+    </form>
+
+    <div class="header-actions">
+      <a href="index.html" class="icon-btn" title="Về trang chủ Janaka" aria-label="Về trang chủ Janaka">
+        <span class="material-icons" aria-hidden="true">home</span>
+      </a>
+      <button id="themeToggle" class="icon-btn" type="button" title="Chuyển chế độ sáng/tối" aria-label="Chuyển chế độ sáng/tối">
+        <span class="material-icons" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-card">
+      <div class="breadcrumb">
+        <a href="index.html">Janaka</a>
+        <span>/</span>
+        <span>VietHub Resources</span>
+      </div>
+      <h1><i class="fa-solid fa-code-branch" aria-hidden="true"></i> VietHub Resources</h1>
+      <p>Tổng hợp tài liệu chính thức miễn phí cho lập trình viên: Frontend, Backend, Mobile, Database, DevOps &amp; AI.</p>
+    </div>
+  </section>
+
+  <main>
+    <section class="controls">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="search" id="searchInput" placeholder="Tìm kiếm công nghệ (VD: React, SQL, Docker...)..." aria-label="Tìm kiếm tài liệu" />
+      </div>
+
+      <div class="categories" id="categoryBtnContainer" role="tablist" aria-label="Lọc theo nhóm công nghệ">
+        <button type="button" class="cat-btn active" data-filter="all">Tất cả</button>
+        <button type="button" class="cat-btn" data-filter="frontend">Frontend</button>
+        <button type="button" class="cat-btn" data-filter="backend">Backend</button>
+        <button type="button" class="cat-btn" data-filter="mobile">Mobile</button>
+        <button type="button" class="cat-btn" data-filter="database">Database</button>
+        <button type="button" class="cat-btn" data-filter="devops">DevOps &amp; Tools</button>
+        <button type="button" class="cat-btn" data-filter="ai">AI &amp; Tools</button>
+      </div>
+    </section>
+
+    <div class="resource-grid" id="resourceGrid"></div>
+
+    <div id="noResult" class="no-result hidden" role="status">
+      <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+      <p>Chưa tìm thấy tài liệu nào khớp với từ khóa của bạn.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024–2026 VietHub Community &amp; Janaka. Xây dựng với <span class="heart-svg" aria-label="tình yêu">❤️</span> cho Developers.</p>
+    <p>Tài nguyên miễn phí, chính thống và không quảng cáo.</p>
+  </footer>
+
+  <script>
+    const THEME_KEY = "janaka_theme";
+
+    function escapeHtml(text) {
+      return String(text ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      }[m]));
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      const icon = document.querySelector("#themeToggle .material-icons");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+
+    const resources = [
+      // Frontend
+      { name: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/", desc: "Tài liệu chính chủ và đầy đủ nhất về HTML, CSS, JavaScript.", category: "frontend", icon: "fa-brands fa-html5" },
+      { name: "React.js", url: "https://react.dev/", desc: "Thư viện UI hiện đại với tư duy Component & Hooks.", category: "frontend", icon: "fa-brands fa-react" },
+      { name: "Vue.js", url: "https://vuejs.org/guide/introduction.html", desc: "Framework linh hoạt, dễ học, cộng đồng mạnh mẽ.", category: "frontend", icon: "fa-brands fa-vuejs" },
+      { name: "Angular", url: "https://angular.dev/overview", desc: "Nền tảng toàn diện cho ứng dụng web doanh nghiệp của Google.", category: "frontend", icon: "fa-brands fa-angular" },
+      { name: "Tailwind CSS", url: "https://tailwindcss.com/docs", desc: "Framework CSS Utility-first giúp dựng giao diện cực nhanh.", category: "frontend", icon: "fa-solid fa-wind" },
+      { name: "Sass/SCSS", url: "https://sass-lang.com/documentation", desc: "CSS Preprocessor giúp tổ chức stylesheet rõ ràng hơn.", category: "frontend", icon: "fa-brands fa-sass" },
+
+      // Backend
+      { name: "Node.js", url: "https://nodejs.org/en/docs/", desc: "Chạy JavaScript phía Server với Non-blocking I/O.", category: "backend", icon: "fa-brands fa-node" },
+      { name: "Django", url: "https://docs.djangoproject.com/en/stable/", desc: "Framework Python bảo mật, đầy đủ công cụ 'batteries included'.", category: "backend", icon: "fa-brands fa-python" },
+      { name: "Laravel", url: "https://laravel.com/docs", desc: "Framework PHP cú pháp đẹp, hệ sinh thái phong phú.", category: "backend", icon: "fa-brands fa-php" },
+      { name: "Spring Boot", url: "https://spring.io/projects/spring-boot", desc: "Chuẩn mực xây dựng Backend hệ thống lớn bằng Java.", category: "backend", icon: "fa-brands fa-java" },
+      { name: "Go (Golang)", url: "https://go.dev/doc/", desc: "Ngôn ngữ của Google. Concurrency mạnh, biên dịch nhanh.", category: "backend", icon: "fa-brands fa-golang" },
+      { name: ".NET Core", url: "https://learn.microsoft.com/en-us/dotnet/core/introduction", desc: "Nền tảng đa năng hiệu suất cao của Microsoft.", category: "backend", icon: "fa-brands fa-microsoft" },
+
+      // Mobile
+      { name: "Flutter", url: "https://docs.flutter.dev/", desc: "UI Toolkit build app iOS/Android từ 1 codebase Dart.", category: "mobile", icon: "fa-solid fa-mobile-screen-button" },
+      { name: "React Native", url: "https://reactnative.dev/docs/getting-started", desc: "Viết ứng dụng di động bằng JavaScript và React.", category: "mobile", icon: "fa-brands fa-react" },
+      { name: "Kotlin", url: "https://developer.android.com/kotlin", desc: "Ngôn ngữ chính thức cho phát triển Android hiện đại.", category: "mobile", icon: "fa-brands fa-android" },
+      { name: "Swift", url: "https://developer.apple.com/documentation/swift", desc: "Ngôn ngữ trực quan cho hệ sinh thái iOS và macOS.", category: "mobile", icon: "fa-brands fa-app-store-ios" },
+
+      // Database
+      { name: "PostgreSQL", url: "https://www.postgresql.org/docs/", desc: "Hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở mạnh mẽ.", category: "database", icon: "fa-solid fa-database" },
+      { name: "MongoDB", url: "https://www.mongodb.com/docs/", desc: "Cơ sở dữ liệu NoSQL (Document-based) linh hoạt.", category: "database", icon: "fa-solid fa-leaf" },
+      { name: "MySQL", url: "https://dev.mysql.com/doc/", desc: "Hệ quản trị SQL phổ biến cho web và ứng dụng doanh nghiệp.", category: "database", icon: "fa-solid fa-server" },
+      { name: "Redis", url: "https://redis.io/docs/", desc: "In-memory data store dùng cho cache và hàng đợi tốc độ cao.", category: "database", icon: "fa-solid fa-layer-group" },
+
+      // DevOps & Tools
+      { name: "Git & GitHub", url: "https://git-scm.com/doc", desc: "Quản lý phiên bản mã nguồn — kỹ năng bắt buộc cho dev.", category: "devops", icon: "fa-brands fa-git-alt" },
+      { name: "Docker", url: "https://docs.docker.com/", desc: "Container hóa ứng dụng, chạy nhất quán trên mọi môi trường.", category: "devops", icon: "fa-brands fa-docker" },
+      { name: "Kubernetes", url: "https://kubernetes.io/docs/home/", desc: "Điều phối container tự động ở quy mô production.", category: "devops", icon: "fa-solid fa-dharmachakra" },
+      { name: "Linux", url: "https://ubuntu.com/tutorials/command-line-for-beginners", desc: "Hệ điều hành server và thực hành dòng lệnh Terminal.", category: "devops", icon: "fa-brands fa-linux" },
+      { name: "AWS", url: "https://aws.amazon.com/getting-started/", desc: "Nền tảng điện toán đám mây phổ biến toàn cầu.", category: "devops", icon: "fa-brands fa-aws" },
+
+      // AI & Productivity (official links only)
+      { name: "Google Gemini", url: "https://gemini.google.com/", desc: "Trợ lý AI đa phương thức của Google hỗ trợ học code & phân tích.", category: "ai", icon: "fa-solid fa-robot" },
+      { name: "ChatGPT", url: "https://chatgpt.com/", desc: "Trợ lý AI của OpenAI hỗ trợ giải thích thuật toán và viết code.", category: "ai", icon: "fa-solid fa-comments" },
+      { name: "Claude", url: "https://claude.ai/", desc: "Trợ lý AI của Anthropic nổi bật về đọc hiểu mã nguồn lớn.", category: "ai", icon: "fa-solid fa-wand-magic-sparkles" },
+      { name: "GitHub Copilot", url: "https://github.com/features/copilot", desc: "Trợ lý AI tích hợp trực tiếp trong IDE để tăng tốc lập trình.", category: "ai", icon: "fa-brands fa-github" },
+      { name: "Perplexity AI", url: "https://www.perplexity.ai/", desc: "Công cụ tìm kiếm AI có trích dẫn nguồn rõ ràng.", category: "ai", icon: "fa-solid fa-magnifying-glass" },
+    ];
+
+    const resourceGrid = document.getElementById("resourceGrid");
+    const searchInput = document.getElementById("searchInput");
+    const headerSearchInput = document.getElementById("headerSearchInput");
+    const noResult = document.getElementById("noResult");
+    let currentFilter = "all";
+
+    function renderResources(data) {
+      resourceGrid.innerHTML = "";
+      if (data.length === 0) {
+        noResult.classList.remove("hidden");
+        return;
+      }
+      noResult.classList.add("hidden");
+      data.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <i class="${escapeHtml(item.icon)} card-icon" aria-hidden="true"></i>
+            <h3>${escapeHtml(item.name)}</h3>
+          </div>
+          <p>${escapeHtml(item.desc)}</p>
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="card-link" aria-label="Xem tài liệu ${escapeHtml(item.name)}">
+            Xem tài liệu <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+        `;
+        resourceGrid.appendChild(card);
+      });
+    }
+
+    function filterData() {
+      const term = (searchInput.value || "").toLowerCase().trim();
+      const filtered = resources.filter((item) => {
+        const matchCat = currentFilter === "all" || item.category === currentFilter;
+        const matchTerm =
+          !term ||
+          item.name.toLowerCase().includes(term) ||
+          item.desc.toLowerCase().includes(term);
+        return matchCat && matchTerm;
+      });
+      renderResources(filtered);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+      applyTheme(savedTheme);
+
+      document.getElementById("themeToggle")?.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelector(".cat-btn.active")?.classList.remove("active");
+          btn.classList.add("active");
+          currentFilter = btn.dataset.filter;
+          filterData();
+        });
+      });
+
+      searchInput.addEventListener("input", () => {
+        headerSearchInput.value = searchInput.value;
+        filterData();
+      });
+
+      document.getElementById("headerSearchForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        searchInput.value = headerSearchInput.value;
+        filterData();
+        document.querySelector(".controls")?.scrollIntoView({ behavior: "smooth" });
+      });
+
+      renderResources(resources);
+    });
+  </script>
+</body>
+</html>

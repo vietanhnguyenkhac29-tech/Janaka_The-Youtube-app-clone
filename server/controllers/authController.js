@@ -6,26 +6,40 @@ const jwt = require("jsonwebtoken");
 // @access  Public
 exports.register = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const username = typeof req.body.username === "string" ? req.body.username.trim() : "";
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
 
-    // Check if user exists
-    const userExists = await User.findOne({ email });
-    if (userExists) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Email đã tồn tại" });
+    if (!username || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập đầy đủ tên người dùng, email và mật khẩu",
+      });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Mật khẩu phải có ít nhất 6 ký tự",
+      });
     }
 
-    // Create user
-    const user = await User.create({
-      username,
-      email,
-      password,
-    });
+    const userExists = await User.findOne({ $or: [{ email }, { username }] });
+    if (userExists) {
+      const field = userExists.email === email ? "Email" : "Tên người dùng";
+      return res
+        .status(409)
+        .json({ success: false, message: `${field} đã tồn tại` });
+    }
 
-    sendTokenResponse(user, 200, res);
+    const user = await User.create({ username, email, password });
+    return sendTokenResponse(user, 201, res);
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    if (err.code === 11000) {
+      return res
+        .status(409)
+        .json({ success: false, message: "Email hoặc tên người dùng đã tồn tại" });
+    }
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
@@ -34,16 +48,15 @@ exports.register = async (req, res) => {
 // @access  Public
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
 
-    // Validate email & password
     if (!email || !password) {
       return res
         .status(400)
         .json({ success: false, message: "Vui lòng nhập email và mật khẩu" });
     }
 
-    // Check for user
     const user = await User.findOne({ email }).select("+password");
     if (!user) {
       return res
@@ -51,7 +64,6 @@ exports.login = async (req, res) => {
         .json({ success: false, message: "Thông tin đăng nhập không đúng" });
     }
 
-    // Check if password matches
     const isMatch = await user.matchPassword(password);
     if (!isMatch) {
       return res
@@ -59,9 +71,9 @@ exports.login = async (req, res) => {
         .json({ success: false, message: "Thông tin đăng nhập không đúng" });
     }
 
-    sendTokenResponse(user, 200, res);
+    return sendTokenResponse(user, 200, res);
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
@@ -71,36 +83,33 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
-    res.status(200).json({ success: true, data: user });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "Không tìm thấy người dùng" });
+    }
+    return res.status(200).json({ success: true, data: user });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
-// Helper function to get token from model, create cookie and send response
 const sendTokenResponse = (user, statusCode, res) => {
-  // Create token
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({ success: false, message: "Thiếu cấu hình JWT_SECRET trên server" });
+  }
+
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
     expiresIn: "30d",
   });
 
-  const options = {
-    expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    httpOnly: true,
-  };
-
-  res
-    .status(statusCode)
-    // .cookie('token', token, options) // Optional: Use Cookie
-    .json({
-      success: true,
-      token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        avatar: user.avatar,
-        role: user.role,
-      },
-    });
+  return res.status(statusCode).json({
+    success: true,
+    token,
+    user: {
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      avatar: user.avatar,
+      role: user.role,
+    },
+  });
 };

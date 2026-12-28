@@ -3,181 +3,307 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    
+
     <!-- SEO Meta Tags -->
-    <title>Janaka Video - Nền Tảng Học Lập Trình Qua Video</title>
-    <meta name="description" content="Janaka Video - Nền tảng học lập trình miễn phí với video chất lượng cao. Khóa học JavaScript, React, Node.js, Python và nhiều công nghệ khác." />
-    <meta name="keywords" content="lập trình, coding, video học, tutorial, javascript, react, nodejs, python, programming, học code" />
+    <title>Janaka Video - Nền Tảng Học Lập Trình Qua Video Không Quảng Cáo</title>
+    <meta
+      name="description"
+      content="Janaka Video - Nền tảng học lập trình miễn phí, không quảng cáo với video chọn lọc: JavaScript, Python, C, React, SQL, DevOps, AI/ML và trò chơi coding."
+    />
+    <meta
+      name="keywords"
+      content="lập trình, coding, video học, tutorial, javascript, react, nodejs, python, sql, devops, học code không quảng cáo"
+    />
     <meta name="author" content="Janaka Video" />
-    
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Janaka Video - Học Lập Trình Qua Video" />
-    <meta property="og:description" content="Nền tảng học lập trình miễn phí với video chất lượng cao và trò chơi coding thú vị." />
-    <meta property="og:image" content="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png" />
-    
+    <meta
+      property="og:description"
+      content="Nền tảng học lập trình miễn phí, không quảng cáo với video chất lượng cao và trò chơi coding thú vị."
+    />
+    <meta
+      property="og:image"
+      content="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png"
+    />
+
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Janaka Video - Học Lập Trình Qua Video" />
-    <meta name="twitter:description" content="Nền tảng học lập trình miễn phí với video chất lượng cao." />
-    
+    <meta
+      name="twitter:description"
+      content="Nền tảng học lập trình miễn phí, không quảng cáo với video chất lượng cao."
+    />
+
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png" />
-    
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png"
+    />
+
     <!-- Preload critical resources -->
-    <link rel="preload" href="https://fonts.googleapis.com/icon?family=Material+Icons" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"></noscript>
-    
-    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      />
+    </noscript>
+
+    <link rel="stylesheet" href="css/style.css" />
     <link rel="manifest" href="mobile/manifest.json" />
-    <meta name="theme-color" content="#17212b" />
-    <link rel="dns-prefetch" href="//fonts.googleapis.com">
-    <link rel="dns-prefetch" href="//i.ibb.co">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#fbf3e8" id="theme-color-meta" />
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="//i.ibb.co" />
+    <link rel="dns-prefetch" href="//i.ytimg.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <header class="header">
       <div class="header-left">
-        <button id="sidebarToggle" class="menu-btn" aria-label="Mở/đóng menu sidebar" aria-expanded="false">
-          <span class="material-icons">menu</span>
+        <button
+          id="sidebarToggle"
+          class="menu-btn"
+          type="button"
+          aria-label="Mở/đóng menu sidebar"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >
+          <span class="material-icons" aria-hidden="true">menu</span>
         </button>
-        <a href="/" class="logo-container">
+        <a href="./" class="logo-container" id="logoHomeLink">
           <img
             src="https://i.ibb.co/JWKvbRS5/Gemini-Generated-Image-2nftx42nftx42nft.png"
             alt="Janaka Logo"
             class="main-logo"
+            width="32"
+            height="32"
           />
           <span class="logo-text">Janaka</span>
         </a>
       </div>
 
-      <div class="search-bar">
-        <form class="search-form">
+      <div class="search-bar" id="headerSearchBar">
+        <form class="search-form" role="search">
           <input
-            type="text"
+            type="search"
             class="search-input"
-            placeholder="Tìm kiếm video..."
+            id="main-search-input"
+            placeholder="Tìm kiếm video lập trình... (phím /)"
             aria-label="Tìm kiếm video"
           />
-          <button type="button" class="search-button" aria-label="Tìm kiếm">
-            <span class="material-icons">search</span>
+          <button
+            type="button"
+            id="clear-search-btn"
+            class="clear-search-btn"
+            aria-label="Xóa từ khóa tìm kiếm"
+            title="Xóa tìm kiếm"
+            style="display: none"
+          >
+            <span class="material-icons" aria-hidden="true">close</span>
+          </button>
+          <button
+            type="submit"
+            class="search-button"
+            aria-label="Tìm kiếm"
+            title="Tìm kiếm"
+          >
+            <span class="material-icons" aria-hidden="true">search</span>
           </button>
         </form>
       </div>
 
       <div class="header-right">
-        <button class="menu-btn">
-          <span class="material-icons">video_call</span>
+        <button
+          id="mobileSearchToggle"
+          class="menu-btn mobile-only"
+          type="button"
+          aria-label="Mở thanh tìm kiếm"
+          aria-expanded="false"
+          title="Tìm kiếm"
+        >
+          <span class="material-icons" aria-hidden="true">search</span>
         </button>
-        <button class="menu-btn">
-          <span class="material-icons">notifications</span>
+        <button
+          id="themeToggle"
+          class="menu-btn"
+          type="button"
+          aria-label="Chuyển chế độ sáng tối"
+          title="Chế độ sáng / tối"
+        >
+          <span class="material-icons" aria-hidden="true">dark_mode</span>
         </button>
-        <button class="menu-btn">
-          <span class="material-icons">account_circle</span>
+        <button
+          id="headerCreateBtn"
+          class="menu-btn"
+          type="button"
+          aria-label="Tạo hoặc tải video lên"
+          title="Tạo Video"
+        >
+          <span class="material-icons" aria-hidden="true">video_call</span>
+        </button>
+        <button
+          id="headerNotifBtn"
+          class="menu-btn"
+          type="button"
+          aria-label="Xem thông báo"
+          title="Thông báo"
+        >
+          <span class="material-icons" aria-hidden="true">notifications</span>
+        </button>
+        <button
+          id="headerAccountBtn"
+          class="menu-btn"
+          type="button"
+          aria-label="Tài khoản của bạn"
+          title="Tài khoản"
+        >
+          <span class="material-icons" aria-hidden="true">account_circle</span>
         </button>
       </div>
     </header>
-    <!-- sidebar -->
-    <aside id="sidebar" class="sidebar">
+
+    <!-- Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu điều hướng chính">
       <div class="sidebar-links">
-        <a href="#" class="sidebar-item active" data-view="home">
-          <span class="material-icons">home</span> <span>Trang chủ</span>
+        <a href="#home" class="sidebar-item active" data-view="home">
+          <span class="material-icons" aria-hidden="true">home</span>
+          <span>Trang chủ</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="explore">
-          <span class="material-icons">explore</span> <span>Khám phá</span>
+        <a href="#explore" class="sidebar-item" data-view="explore">
+          <span class="material-icons" aria-hidden="true">explore</span>
+          <span>Khám phá</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="create-video">
-          <span class="material-icons">video_call</span>
+        <a href="#create-video" class="sidebar-item" data-view="create-video">
+          <span class="material-icons" aria-hidden="true">video_call</span>
           <span>Tạo Video</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="my-videos">
-          <span class="material-icons">video_library</span>
+        <a href="#my-videos" class="sidebar-item" data-view="my-videos">
+          <span class="material-icons" aria-hidden="true">video_library</span>
           <span>Video của tôi</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="notifications">
-          <span class="material-icons">notifications</span>
+        <a href="#notifications" class="sidebar-item" data-view="notifications">
+          <span class="material-icons" aria-hidden="true">notifications</span>
           <span>Thông báo</span>
         </a>
         <hr class="sidebar-divider" />
-        <a href="#" class="sidebar-item" data-view="history">
-          <span class="material-icons">history</span> <span>Lịch sử</span>
+        <a href="#history" class="sidebar-item" data-view="history">
+          <span class="material-icons" aria-hidden="true">history</span>
+          <span>Lịch sử</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="liked">
-          <span class="material-icons">thumb_up</span>
+        <a href="#liked" class="sidebar-item" data-view="liked">
+          <span class="material-icons" aria-hidden="true">thumb_up</span>
           <span>Video đã thích</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="music">
-          <span class="material-icons">library_music</span> <span>Âm nhạc</span>
+        <a href="#watchlater" class="sidebar-item" data-view="watchlater">
+          <span class="material-icons" aria-hidden="true">watch_later</span>
+          <span>Xem sau</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="gaming">
-          <span class="material-icons">sports_esports</span>
+        <a href="#gaming" class="sidebar-item" data-view="gaming">
+          <span class="material-icons" aria-hidden="true">sports_esports</span>
           <span>Trò chơi</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="playlists">
-          <span class="material-icons">playlist_play</span>
+        <a href="#library" class="sidebar-item" data-view="library">
+          <span class="material-icons" aria-hidden="true">library_books</span>
+          <span>Thư viện sách</span>
+        </a>
+        <a href="resources.html" class="sidebar-item">
+          <span class="material-icons" aria-hidden="true">menu_book</span>
+          <span>Tài nguyên Dev</span>
+        </a>
+        <a href="#playlists" class="sidebar-item" data-view="playlists">
+          <span class="material-icons" aria-hidden="true">playlist_play</span>
           <span>Danh sách phát</span>
         </a>
-        <a href="#" class="sidebar-item" data-view="library">
-          <span class="material-icons">library_books</span>
-          <span>Thư viện</span>
-        </a>
-        <a href="#" class="sidebar-item" data-view="watchlater">
-          <span class="material-icons">watch_later</span> <span>Xem sau</span>
-        </a>
-        <a href="#" class="sidebar-item" data-view="account">
-          <span class="material-icons">account_circle</span> <span>Tài khoản</span>
-        </a>
-        <a href="#" class="sidebar-item" data-view="help">
-          <span class="material-icons">help</span> <span>Trợ giúp</span>
-        </a>
-        <a href="#" class="sidebar-item" data-view="feedback">
-          <span class="material-icons">feedback</span> <span>Phản hồi</span>
-        </a>
-        <a href="#" class="sidebar-item" data-view="shorts">
-          <span class="material-icons">video_short</span>
+        <a href="#shorts" class="sidebar-item" data-view="shorts">
+          <span class="material-icons" aria-hidden="true">smart_display</span>
           <span>Video ngắn</span>
+        </a>
+        <hr class="sidebar-divider" />
+        <a href="#account" class="sidebar-item" data-view="account">
+          <span class="material-icons" aria-hidden="true">account_circle</span>
+          <span>Tài khoản</span>
+        </a>
+        <a href="#settings" class="sidebar-item" data-view="settings">
+          <span class="material-icons" aria-hidden="true">settings</span>
+          <span>Cài đặt</span>
+        </a>
+        <a href="#help" class="sidebar-item" data-view="help">
+          <span class="material-icons" aria-hidden="true">help</span>
+          <span>Trợ giúp</span>
+        </a>
+        <a href="#feedback" class="sidebar-item" data-view="feedback">
+          <span class="material-icons" aria-hidden="true">feedback</span>
+          <span>Phản hồi</span>
         </a>
       </div>
     </aside>
-    <!-- content -->
-    <main class="main-content">
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
       <!-- HOME VIEW -->
       <div id="view-home" class="view-section">
         <section class="home-intro" aria-labelledby="home-title">
           <div>
-            <p class="eyebrow"><span class="material-icons">auto_awesome</span> Học theo nhịp của bạn</p>
-            <h1 id="home-title">Mở khóa kỹ năng mới,<br /><span>từng video một.</span></h1>
-            <p class="intro-copy">Khám phá các bài học lập trình được chọn lọc, không quảng cáo và luôn sẵn sàng cho phiên học tiếp theo.</p>
+            <p class="eyebrow">
+              <span class="material-icons" aria-hidden="true">auto_awesome</span>
+              Học theo nhịp của bạn
+            </p>
+            <h1 id="home-title">
+              Mở khóa kỹ năng mới,<br /><span>từng video một.</span>
+            </h1>
+            <p class="intro-copy">
+              Khám phá các bài học lập trình được chọn lọc, không quảng cáo và
+              luôn sẵn sàng cho phiên học tiếp theo.
+            </p>
+          </div>
+          <div class="intro-stat" aria-label="Tiến độ học tập">
+            <span class="material-icons" aria-hidden="true">task_alt</span>
+            <strong id="home-completed-count">0/25</strong>
+            <span>bài học đã hoàn thành</span>
           </div>
         </section>
-        <nav class="category-nav">
-          <a href="#" class="category-item active">Tất cả</a>
-          <a href="#" class="category-item">Đề Xuất</a>
-          <a href="#" class="category-item">Âm nhạc</a>
-          <a href="#" class="category-item">Trò chơi</a>
-          <a href="#" class="category-item">Tin tức</a>
-          <a href="#" class="category-item">Công nghệ</a>
-          <a href="#" class="category-item">Du lịch</a>
-          <a href="#" class="category-item">Thể thao</a>
-          <a href="#" class="category-item">Giáo dục</a>
-          <a href="#" class="category-item"> Trực tiếp </a>
-          <a href="#" class="category-item">Phim ảnh</a>
-          <a href="#" class="category-item">Thời trang</a>
-          <a href="#" class="category-item">Ẩm thực</a>
-        </nav>
-        <!-- Các video -->
-        <div class="video-grid">
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/lfmg-EJ8gm4?si=mYW05N67YcW4_xXp"
-                title="Video 1"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+        <nav class="category-nav" aria-label="Danh mục khóa học">
+          <a href="#" class="category-item active" aria-current="page">Tất cả</a>
+          <a href="#" class="category-item">Đã xem</a>
+          <a href="#" class="category-item">Đề Xuất</a>
+          <a href="#" class="category-item">Frontend</a>
+          <a href="#" class="category-item">Backend</a>
+          <a href="#" class="category-item">JavaScript</a>
+          <a href="#" class="category-item">Python</a>
+          <a href="#" class="category-item">SQL &amp; DB</a>
+          <a href="#" class="category-item">DevOps &amp; Cloud</a>
+          <a href="#" class="category-item">AI / ML</a>
+          <a href="#" class="category-item">UI/UX</a>
+          <a href="#" class="category-item">Bảo mật</a>
+          <a href="#" class="category-item">DSA</a>
+        </nav>
+
+        <p id="home-filter-status" class="home-filter-status" role="status" style="display: none"></p>
+
+        <!-- Video Grid: Click-to-load Facade Thumbnails (zero iframes on initial load) -->
+        <div class="video-grid" id="home-video-grid">
+          <article class="video-card" data-video-id="lfmg-EJ8gm4" data-category="JavaScript Frontend" data-description="Khóa học JavaScript toàn diện từ biến, hàm, DOM đến ES6+ và xử lý bất đồng bộ (Promises, async/await).">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/lfmg-EJ8gm4/hqdefault.jpg" alt="JavaScript Full Course" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">JavaScript</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">JavaScript Full Course</h3>
@@ -185,14 +311,11 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/xND0t1pr3KY"
-                title="Video 2"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="xND0t1pr3KY" data-category="Backend DSA" data-description="Nền tảng lập trình C: cú pháp, vòng lặp, mảng, hàm, con trỏ và quản lý bộ nhớ hệ thống.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/xND0t1pr3KY/hqdefault.jpg" alt="C Programming" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Systems</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">C Programming</h3>
@@ -200,43 +323,35 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/HGTJBPNC-Gw"
-                title="Video 3"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="HGTJBPNC-Gw" data-category="Frontend" data-description="Học HTML5 và CSS3 từ cơ bản đến dựng bố cục Flexbox, Grid và Responsive chuẩn hiện đại.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/HGTJBPNC-Gw/hqdefault.jpg" alt="Hướng dẫn HTML, CSS cơ bản" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Frontend</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Hướng dẫn HTML,CSS cơ bản</h3>
+              <h3 class="video-title">Hướng dẫn HTML, CSS cơ bản</h3>
               <p class="video-meta">Janaka Video • 20K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/5OdVJbNCSso?si=J-cyDdgOqjsKKuAU"
-                title="Video 4"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="5OdVJbNCSso" data-category="SQL & DB Backend" data-description="Thành thạo SQL: tạo bảng, SELECT, JOIN, GROUP BY, index và tối ưu truy vấn cơ sở dữ liệu quan hệ.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/5OdVJbNCSso/hqdefault.jpg" alt="Lập trình SQL" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">SQL &amp; DB</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Lập trình SQL</h3>
               <p class="video-meta">Janaka Video • 1M lượt xem</p>
             </div>
           </article>
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/kK7L2ISGucM?si=575YHs47aOhph39q"
-                title="Video 5"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+
+          <article class="video-card" data-video-id="kK7L2ISGucM" data-category="DevOps & Cloud Backend" data-description="Tổng quan về các hệ điều hành: tiến trình, luồng, bộ nhớ ảo, hệ thống tệp và cơ chế lập lịch CPU.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/kK7L2ISGucM/hqdefault.jpg" alt="Các hệ điều hành" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">CS Basics</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Các hệ điều hành</h3>
@@ -244,14 +359,11 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/5beOlS5Ts24?si=k5EXRap2cfZEYhF5"
-                title="Video 6"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="5beOlS5Ts24" data-category="Backend Frontend Python JavaScript" data-description="So sánh đặc điểm, ưu nhược điểm và ứng dụng thực tế của các ngôn ngữ lập trình phổ biến hiện nay.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/5beOlS5Ts24/hqdefault.jpg" alt="Các ngôn ngữ lập trình" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Tổng quan</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Các ngôn ngữ lập trình</h3>
@@ -259,29 +371,23 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/mAFoROnOfHs?si=TuE1ZtwZ3ZMSxKv3"
-                title="Video 7"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="mAFoROnOfHs" data-category="DevOps & Cloud" data-description="Hướng dẫn thực hành Git & GitHub: commit, branch, merge, rebase, pull request và làm việc nhóm.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/mAFoROnOfHs/hqdefault.jpg" alt="Hướng dẫn Git & GitHub" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">DevOps</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Hướng dẫn Git & GitHub</h3>
+              <h3 class="video-title">Hướng dẫn Git &amp; GitHub</h3>
               <p class="video-meta">Janaka Video • 400K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/CgkZ7MvWUAA?si=LB7SwwCn7xrga07y"
-                title="Video 8"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="CgkZ7MvWUAA" data-category="Frontend JavaScript" data-description="Xây dựng giao diện SPA hiện đại với React.js: Component, Props, State, Hooks (useState, useEffect) và Context.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/CgkZ7MvWUAA/hqdefault.jpg" alt="Khóa học React.js" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">React</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Khóa học React.js</h3>
@@ -289,14 +395,11 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/gINcvMbwsu0?si=eOmrJc8JypI0PggF"
-                title="Video 9"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="gINcvMbwsu0" data-category="Frontend Backend" data-description="Phân biệt Library và Framework, tổng quan các framework Frontend, Backend và Mobile phổ biến.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/gINcvMbwsu0/hqdefault.jpg" alt="Các loại Framework" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Kiến trúc</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Các loại Framework</h3>
@@ -304,14 +407,11 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/ODpB9-MCa5s?si=_Qu98AS7CTueCRpy"
-                title="Video 10"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="ODpB9-MCa5s" data-category="UI/UX Frontend" data-description="Tư duy thiết kế UI/UX, hệ thống phân cấp thị giác, độ tương phản, wireframe và trải nghiệm người dùng.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/ODpB9-MCa5s/hqdefault.jpg" alt="Khóa học về UI/UX" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">UI/UX</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Khóa học về UI/UX</h3>
@@ -319,29 +419,23 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/ZRpgQ1vLWhI?si=0G-JeHMpIoGgbNug"
-                title="Video 11"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="ZRpgQ1vLWhI" data-category="AI / ML Python" data-description="Hiểu bản chất Large Language Models (LLM): tokenization, attention, transformer, prompt engineering và ứng dụng.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/ZRpgQ1vLWhI/hqdefault.jpg" alt="Khóa học LLM - Large Language Model" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">AI / ML</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Khóa học LLM - Learn Language Model</h3>
+              <h3 class="video-title">Khóa học LLM - Large Language Model</h3>
               <p class="video-meta">Janaka Video • 350K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/ADg3VdITIVs?si=Y5h0PNksAOLNKA_D"
-                title="Video 12"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="ADg3VdITIVs" data-category="AI / ML Python" data-description="Nhập môn Machine Learning: Supervised/Unsupervised Learning, đánh giá mô hình và bài toán thực tế.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/ADg3VdITIVs/hqdefault.jpg" alt="Khóa học Machine Learning" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">AI / ML</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Khóa học Machine Learning</h3>
@@ -349,14 +443,11 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/p5bcGb_epR4?si=db9zLOJW6KfOZN_4"
-                title="Video 13"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="p5bcGb_epR4" data-category="DevOps & Cloud" data-description="Tóm tắt nhanh vòng đời DevOps trong 8 phút: CI/CD, IaC, Containerization, Monitoring và tự động hóa.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/p5bcGb_epR4/hqdefault.jpg" alt="Tóm tắt DevOps trong 8 phút" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">DevOps</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Tóm tắt DevOps trong 8 phút</h3>
@@ -364,29 +455,23 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/_a5j7KoflTs?si=La_3B6gVqM9N7Tyb"
-                title="Video 14"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="_a5j7KoflTs" data-category="Frontend" data-description="Học CSS Preprocessor Sass/SCSS: biến, nesting, mixins, modules và tổ chức stylesheet dễ bảo trì.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/_a5j7KoflTs/hqdefault.jpg" alt="Học Sass (CSS Preprocessor)" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Frontend</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Học ngôn ngữ Sass</h3>
+              <h3 class="video-title">Học Sass (CSS Preprocessor)</h3>
               <p class="video-meta">Janaka Video • 320K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/dlOHx5B9A74?si=HxnBdbIy9l7TwDwI"
-                title="Video 15"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="dlOHx5B9A74" data-category="DevOps & Cloud Backend" data-description="Những khái niệm cốt lõi về Cloud Computing: IaaS, PaaS, SaaS, AWS/GCP/Azure và kiến trúc mở rộng.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/dlOHx5B9A74/hqdefault.jpg" alt="Khái niệm cơ bản về Cloud Computing" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Cloud</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Những khái niệm cơ bản về Cloud Computing</h3>
@@ -394,29 +479,23 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/5GrYtF789nM?si=bmXH_FjOmht7_z6F"
-                title="Video 16"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="5GrYtF789nM" data-category="DSA" data-description="Tổng hợp kiến thức phần cứng máy tính: CPU, RAM, SSD, GPU, bo mạch chủ và cách chúng phối hợp xử lý.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/5GrYtF789nM/hqdefault.jpg" alt="Tổng hợp kiến thức linh kiện máy tính" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Hardware</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Tổng Hợp kiến thức về linh kiện máy tính</h3>
+              <h3 class="video-title">Tổng hợp kiến thức về linh kiện máy tính</h3>
               <p class="video-meta">Janaka Video • 310K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/xwI5OBEnsZU?si=ceDnnHe7aRcLHXwS"
-                title="Video 17"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="xwI5OBEnsZU" data-category="DSA" data-description="Cấu trúc Dữ liệu & Giải thuật: Array, Linked List, Stack, Queue, Tree, Graph, Sorting và Big O Notation.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/xwI5OBEnsZU/hqdefault.jpg" alt="Cấu trúc Dữ liệu và Giải thuật" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">DSA</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Cấu trúc Dữ liệu và Giải thuật</h3>
@@ -424,149 +503,110 @@
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/FTzrT1QbGkw?si=ib8_Eo8EAT7L0EZl"
-                title="Video 18"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="FTzrT1QbGkw" data-category="Frontend JavaScript" data-description="Lộ trình học lập trình Frontend cập nhật năm 2026 từ HTML/CSS/JS đến TypeScript, React và hiệu năng web.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/FTzrT1QbGkw/hqdefault.jpg" alt="Lộ trình học Frontend năm 2026" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Roadmap</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Lộ trình học Front end năm 2025</h3>
+              <h3 class="video-title">Lộ trình học Frontend năm 2026</h3>
               <p class="video-meta">Janaka Video • 220K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/xfBbLg6-4xY?si=d8w89VNUXY02DvIZ"
-                title="Video 19"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="xfBbLg6-4xY" data-category="DevOps & Cloud Backend" data-description="Tìm hiểu Docker: Image, Container, Dockerfile, Volume, Network và triển khai với Docker Compose.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/xfBbLg6-4xY/hqdefault.jpg" alt="Tìm hiểu về Docker" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">DevOps</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Tìm hiểu về Docker</h3>
-              <p class="video-meta">Janaka video</p>
+              <p class="video-meta">Janaka Video • 180K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/-GfSbk_VqSk?si=5Yl1pHwUGg7OMZ7I"
-                title="Video 20"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="-GfSbk_VqSk" data-category="Bảo mật Backend Frontend" data-description="Bảo mật ứng dụng web (Web Security): XSS, CSRF, SQL Injection, CORS, HTTPS và chuẩn OWASP Top 10.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/-GfSbk_VqSk/hqdefault.jpg" alt="Tìm hiểu về bảo mật trang web" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Bảo mật</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Tìm hiểu về bảo mật trang web (Web security)</h3>
-              <p class="video-meta">Janaka video</p>
+              <h3 class="video-title">Tìm hiểu về bảo mật trang web (Web Security)</h3>
+              <p class="video-meta">Janaka Video • 140K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/zZ6vybT1HQs?si=u7EhGd4FoC48aEx-"
-                title="Video 21"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="zZ6vybT1HQs" data-category="Backend SQL & DB" data-description="Khóa học PHP Backend từ cơ bản đến kết nối cơ sở dữ liệu MySQL, xử lý form và bảo mật phiên đăng nhập.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/zZ6vybT1HQs/hqdefault.jpg" alt="Khóa học PHP" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Backend</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Khoá Học về PHP</h3>
-              <p class="video-meta">Janaka video</p>
+              <h3 class="video-title">Khóa học PHP</h3>
+              <p class="video-meta">Janaka Video • 210K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/jwCmIBJ8Jtc?si=0s6VU2dPGJ90uS3c"
-                title="Video 22"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="jwCmIBJ8Jtc" data-category="UI/UX Frontend" data-description="Thực hành thiết kế giao diện trên Figma: Auto Layout, Components, Design System và Prototype tương tác.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/jwCmIBJ8Jtc/hqdefault.jpg" alt="Tìm hiểu về Figma - UI Design" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">UI/UX</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Tìm hiểu về Figma-UI Desing</h3>
-              <p class="video-meta">Janaka video</p>
+              <h3 class="video-title">Tìm hiểu về Figma - UI Design</h3>
+              <p class="video-meta">Janaka Video • 165K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/ix9cRaBkVe0?si=3LRDt_xpWI4WG0mc"
-                title="Video 23"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="ix9cRaBkVe0" data-category="Python AI / ML Backend" data-description="Nhập môn Python cho người mới: kiểu dữ liệu, cấu trúc điều khiển, list/dict, hàm và lập trình hướng đối tượng.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/ix9cRaBkVe0/hqdefault.jpg" alt="Tìm hiểu về Python" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Python</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Tìm hiểu về Python </h3>
-              <p class="video-meta">Janaka Video • 0 lượt xem</p>
+              <h3 class="video-title">Tìm hiểu về Python</h3>
+              <p class="video-meta">Janaka Video • 95K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/p7nJiIvD-To?si=TIhi1dK66e4lM7XG"
-                title="Video 24"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="p7nJiIvD-To" data-category="Frontend Backend" data-description="So sánh Top 5 IDE & trình soạn thảo mã nguồn tốt nhất giúp tăng năng suất lập trình hàng ngày.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/p7nJiIvD-To/hqdefault.jpg" alt="Top 5 IDE xịn xò" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">Tools</span>
             </div>
             <div class="video-info">
               <h3 class="video-title">Top 5 IDE xịn xò</h3>
-              <p class="video-meta">Janaka Video • 18k lượt xem</p>
+              <p class="video-meta">Janaka Video • 18K lượt xem</p>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/v392lEyM29A"
-                title="Linux full course"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+          <article class="video-card" data-video-id="v392lEyM29A" data-category="DevOps & Cloud Bảo mật" data-description="Khóa học Linux toàn diện: lệnh Terminal, quản lý quyền, shell scripting, tiến trình, SSH và quản trị server.">
+            <div class="video-thumbnail facade-thumb">
+              <img src="https://i.ytimg.com/vi/v392lEyM29A/hqdefault.jpg" alt="Linux Full Course" loading="lazy" />
+              <span class="play-badge" aria-hidden="true"><span class="material-icons">play_arrow</span></span>
+              <span class="category-pill-badge">DevOps</span>
             </div>
             <div class="video-info">
-              <h3 class="video-title">Linux full course</h3>
-              <p class="video-meta">Janaka Video • 18k lượt xem</p>
+              <h3 class="video-title">Linux Full Course</h3>
+              <p class="video-meta">Janaka Video • 18K lượt xem</p>
             </div>
           </article>
-
-          <article class="video-card">
-            <div class="video-thumbnail">
-              <iframe
-                src="https://www.youtube.com/embed/urBwZlYH5Cw"
-                title="Learn Japanese with Cooking"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
-            </div>
-            <div class="video-info">
-              <h3 class="video-title">Learn Japanese with Cooking</h3>
-              <p class="video-meta">Janaka Video • 108k lượt xem</p>
-            </div>
-          </article>
-
         </div>
+        <p id="home-empty-state" class="empty-state" role="status" style="display: none"></p>
       </div>
 
       <!-- HISTORY VIEW -->
       <div id="view-history" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">history</span> Lịch sử xem</h2>
-          <button id="clear-history" class="btn-secondary">Xóa lịch sử</button>
+          <h2><span class="material-icons" aria-hidden="true">history</span> Lịch sử xem</h2>
+          <button id="clear-history" class="btn-secondary" type="button">Xóa lịch sử</button>
         </div>
         <div id="history-content" class="saved-videos-grid">
           <p class="empty-state">📺 Chưa có video nào trong lịch sử xem.</p>
@@ -576,12 +616,11 @@
       <!-- LIKED VIDEOS VIEW -->
       <div id="view-liked" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">thumb_up</span> Video đã thích</h2>
+          <h2><span class="material-icons" aria-hidden="true">thumb_up</span> Video đã thích</h2>
         </div>
         <div id="liked-content" class="saved-videos-grid">
           <p class="empty-state">
-            ❤️ Chưa có video nào được thích. Nhấn nút thích trên video để thêm
-            vào đây!
+            ❤️ Chưa có video nào được thích. Nhấn nút thích trên video để thêm vào đây!
           </p>
         </div>
       </div>
@@ -589,21 +628,22 @@
       <!-- WATCH LATER VIEW -->
       <div id="view-watchlater" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">watch_later</span> Xem sau</h2>
+          <h2><span class="material-icons" aria-hidden="true">watch_later</span> Xem sau</h2>
         </div>
         <div id="watchlater-content" class="saved-videos-grid">
-          <p class="empty-state">
-            ⏰ Chưa có video nào trong danh sách xem sau.
-          </p>
+          <p class="empty-state">⏰ Chưa có video nào trong danh sách xem sau.</p>
         </div>
       </div>
 
-      <!-- LIBRARY VIEW - ENHANCED WITH ANALYTICS -->
+      <!-- LIBRARY VIEW - 3D BOOK LIBRARY -->
       <div id="view-library" class="view-section" style="display: none">
         <div class="view-header">
           <h2>
-            <span class="material-icons">library_books</span> Thư viện Học tập
+            <span class="material-icons" aria-hidden="true">library_books</span> Thư viện Sách Lập trình
           </h2>
+          <a href="resources.html" class="btn-secondary">
+            Mở Kho Tài nguyên Dev →
+          </a>
         </div>
 
         <div class="library-3d-container">
@@ -611,28 +651,28 @@
           <div class="book-shelf">
             <h3 class="shelf-title">Ngôn ngữ Cơ bản</h3>
             <div class="books-container">
-              <div class="book" data-language="c">
+              <div class="book" data-language="c" role="button" tabindex="0" aria-label="Mở sách Ngôn ngữ C">
                 <div class="book-spine">C</div>
                 <div class="book-cover">
                   <h4>Ngôn ngữ C</h4>
                   <p>Ngôn ngữ lập trình hệ thống mạnh mẽ</p>
                 </div>
               </div>
-              <div class="book" data-language="python">
-                <div class="book-spine">Python</div>
+              <div class="book" data-language="python" role="button" tabindex="0" aria-label="Mở sách Python">
+                <div class="book-spine">Py</div>
                 <div class="book-cover">
                   <h4>Python</h4>
                   <p>Ngôn ngữ dễ học, ứng dụng rộng</p>
                 </div>
               </div>
-              <div class="book" data-language="javascript">
+              <div class="book" data-language="javascript" role="button" tabindex="0" aria-label="Mở sách JavaScript">
                 <div class="book-spine">JS</div>
                 <div class="book-cover">
                   <h4>JavaScript</h4>
                   <p>Ngôn ngữ web động</p>
                 </div>
               </div>
-              <div class="book" data-language="java">
+              <div class="book" data-language="java" role="button" tabindex="0" aria-label="Mở sách Java">
                 <div class="book-spine">Java</div>
                 <div class="book-cover">
                   <h4>Java</h4>
@@ -646,28 +686,28 @@
           <div class="book-shelf">
             <h3 class="shelf-title">Phát triển Web</h3>
             <div class="books-container">
-              <div class="book" data-language="html">
+              <div class="book" data-language="html" role="button" tabindex="0" aria-label="Mở sách HTML5">
                 <div class="book-spine">HTML</div>
                 <div class="book-cover">
                   <h4>HTML5</h4>
                   <p>Cấu trúc trang web</p>
                 </div>
               </div>
-              <div class="book" data-language="css">
+              <div class="book" data-language="css" role="button" tabindex="0" aria-label="Mở sách CSS3">
                 <div class="book-spine">CSS</div>
                 <div class="book-cover">
                   <h4>CSS3</h4>
                   <p>Thiết kế và styling</p>
                 </div>
               </div>
-              <div class="book" data-language="react">
+              <div class="book" data-language="react" role="button" tabindex="0" aria-label="Mở sách React">
                 <div class="book-spine">React</div>
                 <div class="book-cover">
                   <h4>React</h4>
                   <p>Framework UI hiện đại</p>
                 </div>
               </div>
-              <div class="book" data-language="node">
+              <div class="book" data-language="node" role="button" tabindex="0" aria-label="Mở sách Node.js">
                 <div class="book-spine">Node</div>
                 <div class="book-cover">
                   <h4>Node.js</h4>
@@ -681,32 +721,32 @@
           <div class="book-shelf">
             <h3 class="shelf-title">Chủ đề Nâng cao</h3>
             <div class="books-container">
-              <div class="book" data-language="algorithms">
+              <div class="book" data-language="algorithms" role="button" tabindex="0" aria-label="Mở sách Thuật toán">
                 <div class="book-spine">Algo</div>
                 <div class="book-cover">
                   <h4>Thuật toán</h4>
                   <p>Giải quyết vấn đề hiệu quả</p>
                 </div>
               </div>
-              <div class="book" data-language="database">
+              <div class="book" data-language="database" role="button" tabindex="0" aria-label="Mở sách Cơ sở dữ liệu">
                 <div class="book-spine">DB</div>
                 <div class="book-cover">
                   <h4>Cơ sở dữ liệu</h4>
                   <p>Quản lý dữ liệu</p>
                 </div>
               </div>
-              <div class="book" data-language="security">
+              <div class="book" data-language="security" role="button" tabindex="0" aria-label="Mở sách An ninh mạng">
                 <div class="book-spine">Sec</div>
                 <div class="book-cover">
                   <h4>An ninh mạng</h4>
                   <p>Bảo mật ứng dụng</p>
                 </div>
               </div>
-              <div class="book" data-language="ai">
+              <div class="book" data-language="ai" role="button" tabindex="0" aria-label="Mở sách Trí tuệ nhân tạo">
                 <div class="book-spine">AI</div>
                 <div class="book-cover">
                   <h4>Trí tuệ nhân tạo</h4>
-                  <p>Machine Learning & AI</p>
+                  <p>Machine Learning &amp; AI</p>
                 </div>
               </div>
             </div>
@@ -714,12 +754,12 @@
         </div>
 
         <!-- Book Detail Modal -->
-        <div id="book-modal" class="book-modal" style="display: none;">
+        <div id="book-modal" class="book-modal" role="dialog" aria-modal="true" aria-label="Chi tiết sách học lập trình" style="display: none">
           <div class="book-modal-content">
-            <span class="close-modal">&times;</span>
-            <div id="book-content">
-              <!-- Content will be loaded here -->
-            </div>
+            <button type="button" class="close-modal" id="close-book-modal-btn" aria-label="Đóng chi tiết sách">
+              &times;
+            </button>
+            <div id="book-content"></div>
           </div>
         </div>
       </div>
@@ -727,59 +767,49 @@
       <!-- EXPLORE VIEW -->
       <div id="view-explore" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">explore</span> Khám phá</h2>
+          <h2><span class="material-icons" aria-hidden="true">explore</span> Khám phá</h2>
         </div>
-        <p class="view-desc">Khám phá các video thịnh hành và nổi bật!</p>
+        <p class="view-desc">Khám phá các bài học lập trình nổi bật và được đánh giá cao!</p>
         <div id="explore-content" class="video-grid"></div>
-      </div>
-
-      <!-- SUBSCRIPTIONS VIEW -->
-      <div id="view-subscriptions" class="view-section" style="display: none">
-        <div class="view-header">
-          <h2>
-            <span class="material-icons">subscriptions</span> Kênh đăng ký
-          </h2>
-        </div>
-        <p class="empty-state">
-          📢 Bạn chưa đăng ký kênh nào. Tính năng này sẽ sớm ra mắt!
-        </p>
       </div>
 
       <!-- CREATE VIDEO VIEW -->
       <div id="view-create-video" class="view-section" style="display: none">
         <div class="view-header">
-          <h2>
-            <span class="material-icons">video_call</span> Tạo Video
-          </h2>
+          <h2><span class="material-icons" aria-hidden="true">video_call</span> Tạo Video</h2>
         </div>
         <div class="create-video-container">
           <div class="upload-section">
-            <div class="upload-area" id="upload-area">
-              <span class="material-icons">cloud_upload</span>
+            <div class="upload-area" id="upload-area" role="button" tabindex="0" aria-label="Chọn hoặc kéo thả file video">
+              <span class="material-icons" aria-hidden="true">cloud_upload</span>
               <p>Kéo thả video vào đây hoặc nhấp để chọn</p>
-              <small>MP4, WebM hoặc Ogg · Không giới hạn dung lượng</small>
-              <input type="file" id="video-file" accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogg" style="display: none;">
+              <small>MP4, WebM hoặc Ogg · Lưu cục bộ trên thiết bị</small>
+              <input
+                type="file"
+                id="video-file"
+                accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogg"
+                style="display: none"
+              />
             </div>
-            <!-- Progress Bar -->
-            <div id="upload-progress-container" class="upload-progress-container" style="display: none;">
+            <div id="upload-progress-container" class="upload-progress-container" style="display: none">
               <div class="upload-progress-info">
                 <span id="upload-progress-text">Đang lưu...</span>
                 <span id="upload-progress-percent">0%</span>
               </div>
               <div class="upload-progress-bar">
-                <div id="upload-progress-fill" class="upload-progress-fill" style="width: 0%;"></div>
+                <div id="upload-progress-fill" class="upload-progress-fill" style="width: 0%"></div>
               </div>
               <span id="upload-speed" class="upload-speed"></span>
             </div>
             <p id="upload-status" class="upload-status" role="status"></p>
           </div>
           <div class="video-details">
-            <input type="text" id="video-title" placeholder="Tiêu đề video" class="form-input">
-            <textarea id="video-description" placeholder="Mô tả video" class="form-textarea"></textarea>
+            <input type="text" id="video-title" placeholder="Tiêu đề video" class="form-input" aria-label="Tiêu đề video" />
+            <textarea id="video-description" placeholder="Mô tả video (tùy chọn)" class="form-textarea" aria-label="Mô tả video"></textarea>
             <div class="form-actions">
-              <button class="btn-secondary" id="preview-btn">Xem trước</button>
-              <button class="btn-primary" id="publish-btn">
-                <span class="material-icons" style="font-size:18px;vertical-align:middle;margin-right:4px;">cloud_upload</span>
+              <button class="btn-secondary" id="preview-btn" type="button">Xem trước</button>
+              <button class="btn-primary" id="publish-btn" type="button">
+                <span class="material-icons" style="font-size:18px;vertical-align:middle;margin-right:4px" aria-hidden="true">cloud_upload</span>
                 Lưu video
               </button>
             </div>
@@ -790,303 +820,142 @@
       <!-- NOTIFICATIONS VIEW -->
       <div id="view-notifications" class="view-section" style="display: none">
         <div class="view-header">
-          <h2>
-            <span class="material-icons">notifications</span> Thông báo
-          </h2>
+          <h2><span class="material-icons" aria-hidden="true">notifications</span> Thông báo</h2>
         </div>
         <div id="notifications-list" class="notifications-container">
           <div class="notification-item">
             <div class="notification-icon">
-              <span class="material-icons">subscriptions</span>
+              <span class="material-icons" aria-hidden="true">rocket_launch</span>
             </div>
             <div class="notification-content">
-              <p><strong>Janaka Video</strong> đã đăng video mới</p>
-              <span class="notification-time">2 giờ trước</span>
+              <p><strong>Janaka Video</strong> đã nâng cấp chế độ tải nhanh không quảng cáo &amp; Dark Mode!</p>
+              <span class="notification-time">Vừa xong</span>
             </div>
           </div>
           <div class="notification-item">
             <div class="notification-icon">
-              <span class="material-icons">thumb_up</span>
+              <span class="material-icons" aria-hidden="true">sports_esports</span>
             </div>
             <div class="notification-content">
-              <p>Video của bạn nhận được 10 lượt thích</p>
-              <span class="notification-time">1 ngày trước</span>
+              <p>Đã sửa lỗi <strong>Debug Master</strong> và bổ sung sách <strong>Java</strong> trong Thư viện.</p>
+              <span class="notification-time">Hôm nay</span>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- MUSIC VIEW -->
-      <div id="view-music" class="view-section" style="display: none">
-        <div class="view-header">
-          <h2><span class="material-icons">library_music</span> Âm nhạc</h2>
-        </div>
-        <div id="music-content" class="video-grid"></div>
       </div>
 
       <!-- GAMING VIEW - CODING GAMES -->
       <div id="view-gaming" class="view-section" style="display: none">
-        <!-- Game Dashboard Header -->
         <div class="game-dashboard-header">
           <div class="game-stats-bar">
-            <div class="stat-badge coin-badge">
-              <span class="badg-icon">🪙</span>
+            <div class="stat-badge coin-badge" title="Coins">
+              <span class="badge-icon">🪙</span>
               <span id="player-coins">0</span>
             </div>
-            <div class="stat-badge streak-badge">
-              <span class="badg-icon">🔥</span>
+            <div class="stat-badge streak-badge" title="Chuỗi ngày học">
+              <span class="badge-icon">🔥</span>
               <span id="player-streak">0</span>
             </div>
-            <div class="stat-badge level-badge">
-              <span class="badg-icon">🌱</span>
+            <div class="stat-badge level-badge" title="Cấp độ & XP">
+              <span class="badge-icon">🌱</span>
               <span id="player-level">Level 1</span>
               <div class="xp-bar-container" title="XP Progress">
-                <div
-                  id="player-xp-bar"
-                  class="xp-bar-fill"
-                  style="width: 0%"
-                ></div>
+                <div id="player-xp-bar" class="xp-bar-fill" style="width: 0%"></div>
               </div>
             </div>
           </div>
           <h2>
-            <span class="material-icons">sports_esports</span> Coding Games
+            <span class="material-icons" aria-hidden="true">sports_esports</span> Coding Games
           </h2>
         </div>
 
-        <!-- Game Cards Grid -->
         <div class="games-grid">
-          <!-- Game 1: Quiz -->
-          <div class="game-card" onclick="startGame('quiz')">
+          <div class="game-card" data-game="quiz" role="button" tabindex="0">
             <div class="game-icon quiz-icon">📝</div>
-            <div class="game-content">
-              <h3>Code Quiz</h3>
-              <p>Trắc nghiệm kiến thức lập trình</p>
-              <div class="game-reward">+10 🪙</div>
-            </div>
+            <div class="game-content"><h3>Code Quiz</h3><p>Trắc nghiệm kiến thức lập trình</p><div class="game-reward">+10 🪙</div></div>
           </div>
-
-          <!-- Game 2: Debug -->
-          <div class="game-card" onclick="startGame('debug')">
+          <div class="game-card" data-game="debug" role="button" tabindex="0">
             <div class="game-icon debug-icon">🐛</div>
-            <div class="game-content">
-              <h3>Debug Master</h3>
-              <p>Tìm và sửa lỗi trong code</p>
-              <div class="game-reward">+15 🪙</div>
-            </div>
+            <div class="game-content"><h3>Debug Master</h3><p>Tìm và sửa lỗi trong code</p><div class="game-reward">+15 🪙</div></div>
           </div>
-
-          <!-- Game 3: Fill Blank -->
-          <div class="game-card" onclick="startGame('fill')">
+          <div class="game-card" data-game="fill" role="button" tabindex="0">
             <div class="game-icon fill-icon">✏️</div>
-            <div class="game-content">
-              <h3>Fill the Code</h3>
-              <p>Điền syntax còn thiếu</p>
-              <div class="game-reward">+10 🪙</div>
-            </div>
+            <div class="game-content"><h3>Fill the Code</h3><p>Điền syntax còn thiếu</p><div class="game-reward">+10 🪙</div></div>
           </div>
-
-          <!-- Game 4: Speed Typing -->
-          <div class="game-card" onclick="startGame('typing')">
+          <div class="game-card" data-game="typing" role="button" tabindex="0">
             <div class="game-icon typing-icon">⚡</div>
-            <div class="game-content">
-              <h3>Speed Typing</h3>
-              <p>Gõ code nhanh giới hạn thời gian</p>
-              <div class="game-reward">+20 🪙</div>
-            </div>
+            <div class="game-content"><h3>Speed Typing</h3><p>Gõ code nhanh giới hạn thời gian</p><div class="game-reward">+20 🪙</div></div>
           </div>
-
-          <!-- Game 5: Code Puzzle -->
-          <div class="game-card" onclick="startGame('puzzle')">
+          <div class="game-card" data-game="puzzle" role="button" tabindex="0">
             <div class="game-icon puzzle-icon">🧩</div>
-            <div class="game-content">
-              <h3>Code Puzzle</h3>
-              <p>Sắp xếp dòng code đúng thứ tự</p>
-              <div class="game-reward">+15 🪙</div>
-            </div>
+            <div class="game-content"><h3>Code Puzzle</h3><p>Sắp xếp dòng code đúng thứ tự</p><div class="game-reward">+15 🪙</div></div>
           </div>
-
-          <!-- Game 6: Output Guess -->
-          <div class="game-card" onclick="startGame('output')">
+          <div class="game-card" data-game="output" role="button" tabindex="0">
             <div class="game-icon output-icon">🎯</div>
-            <div class="game-content">
-              <h3>Output Guess</h3>
-              <p>Đoán kết quả chạy code</p>
-              <div class="game-reward">+10 🪙</div>
-            </div>
+            <div class="game-content"><h3>Output Guess</h3><p>Đoán kết quả chạy code</p><div class="game-reward">+10 🪙</div></div>
           </div>
-
-          <!-- Game 7: Daily Challenge -->
-          <div class="game-card special" onclick="startGame('daily')">
+          <div class="game-card special" data-game="daily" role="button" tabindex="0">
             <div class="game-icon daily-icon">🏆</div>
-            <div class="game-content">
-              <h3>Daily Challenge</h3>
-              <p>3 nhiệm vụ mỗi ngày</p>
-              <div class="game-reward">+30 🪙</div>
-            </div>
+            <div class="game-content"><h3>Daily Challenge</h3><p>3 nhiệm vụ mỗi ngày</p><div class="game-reward">+30 🪙</div></div>
           </div>
-
-          <!-- Game 8: Flashcards -->
-          <div class="game-card" onclick="startGame('flashcards')">
+          <div class="game-card" data-game="flashcards" role="button" tabindex="0">
             <div class="game-icon flashcard-icon">🃏</div>
-            <div class="game-content">
-              <h3>Flashcards</h3>
-              <p>Lật thẻ học thuật ngữ</p>
-              <div class="game-reward">+5 🪙</div>
-            </div>
+            <div class="game-content"><h3>Flashcards</h3><p>Lật thẻ học thuật ngữ</p><div class="game-reward">+5 🪙</div></div>
           </div>
-
-          <!-- Game 9: Multichoice -->
-          <div class="game-card" onclick="startGame('multichoice')">
+          <div class="game-card" data-game="multichoice" role="button" tabindex="0">
             <div class="game-icon multi-icon">✅</div>
-            <div class="game-content">
-              <h3>Multichoice</h3>
-              <p>Chọn nhiều đáp án đúng</p>
-              <div class="game-reward">+15 🪙</div>
-            </div>
+            <div class="game-content"><h3>Multichoice</h3><p>Chọn nhiều đáp án đúng</p><div class="game-reward">+15 🪙</div></div>
           </div>
-
-          <!-- NEW GAMES -->
-
-          <!-- Game 10: React Reactor -->
-          <div class="game-card" onclick="startGame('react')">
-            <div
-              class="game-icon"
-              style="background: #61dbfb20; color: #61dbfb"
-            >
-              ⚛️
-            </div>
-            <div class="game-content">
-              <h3>React Reactor</h3>
-              <p>Hooks & Components Quiz</p>
-              <div class="game-reward">+25 🪙</div>
-            </div>
+          <div class="game-card" data-game="react" role="button" tabindex="0">
+            <div class="game-icon" style="background:#61dbfb22;color:#0284c7">⚛️</div>
+            <div class="game-content"><h3>React Reactor</h3><p>Hooks &amp; Components Quiz</p><div class="game-reward">+25 🪙</div></div>
           </div>
-
-          <!-- Game 11: Node.js Ninja -->
-          <div class="game-card" onclick="startGame('node')">
-            <div
-              class="game-icon"
-              style="background: #3c873a20; color: #3c873a"
-            >
-              🐢
-            </div>
-            <div class="game-content">
-              <h3>Node.js Ninja</h3>
-              <p>Backend & API Mastery</p>
-              <div class="game-reward">+25 🪙</div>
-            </div>
+          <div class="game-card" data-game="node" role="button" tabindex="0">
+            <div class="game-icon" style="background:#3c873a22;color:#2f6e2d">🐢</div>
+            <div class="game-content"><h3>Node.js Ninja</h3><p>Backend &amp; API Mastery</p><div class="game-reward">+25 🪙</div></div>
           </div>
-
-          <!-- Game 12: Python Pygmy -->
-          <div class="game-card" onclick="startGame('python')">
-            <div
-              class="game-icon"
-              style="background: #ffe87320; color: #ffe873"
-            >
-              🐍
-            </div>
-            <div class="game-content">
-              <h3>Python Pygmy</h3>
-              <p>Cú pháp & Logic Python</p>
-              <div class="game-reward">+20 🪙</div>
-            </div>
+          <div class="game-card" data-game="python" role="button" tabindex="0">
+            <div class="game-icon" style="background:#ffe87330;color:#8a6d00">🐍</div>
+            <div class="game-content"><h3>Python Pygmy</h3><p>Cú pháp &amp; Logic Python</p><div class="game-reward">+20 🪙</div></div>
           </div>
-
-          <!-- Game 13: SQL Master -->
-          <div class="game-card" onclick="startGame('sql')">
-            <div
-              class="game-icon"
-              style="background: #00758f20; color: #00758f"
-            >
-              🗄️
-            </div>
-            <div class="game-content">
-              <h3>SQL Master</h3>
-              <p>Truy vấn dữ liệu Database</p>
-              <div class="game-reward">+20 🪙</div>
-            </div>
+          <div class="game-card" data-game="sql" role="button" tabindex="0">
+            <div class="game-icon" style="background:#00758f22;color:#006278">🗄️</div>
+            <div class="game-content"><h3>SQL Master</h3><p>Truy vấn dữ liệu Database</p><div class="game-reward">+20 🪙</div></div>
           </div>
-
-          <!-- Game 14: CSS Visualizer -->
-          <div class="game-card" onclick="startGame('css')">
-            <div
-              class="game-icon"
-              style="background: #264de420; color: #264de4"
-            >
-              🎨
-            </div>
-            <div class="game-content">
-              <h3>CSS Visualizer</h3>
-              <p>Luyện tập Flexbox & Grid</p>
-              <div class="game-reward">+15 🪙</div>
-            </div>
+          <div class="game-card" data-game="css" role="button" tabindex="0">
+            <div class="game-icon" style="background:#264de422;color:#2040bf">🎨</div>
+            <div class="game-content"><h3>CSS Visualizer</h3><p>Luyện tập Flexbox &amp; Grid</p><div class="game-reward">+15 🪙</div></div>
           </div>
-
-          <!-- Game 15: Algo Arena -->
-          <div class="game-card" onclick="startGame('algorithm')">
-            <div
-              class="game-icon"
-              style="background: #ff572220; color: #ff5722"
-            >
-              🧠
-            </div>
-            <div class="game-content">
-              <h3>Algo Arena</h3>
-              <p>Giải thuật toán (LeetCode)</p>
-              <div class="game-reward">+30 🪙</div>
-            </div>
+          <div class="game-card" data-game="algorithm" role="button" tabindex="0">
+            <div class="game-icon" style="background:#ff572222;color:#c2410c">🧠</div>
+            <div class="game-content"><h3>Algo Arena</h3><p>Giải thuật toán (LeetCode)</p><div class="game-reward">+30 🪙</div></div>
           </div>
-
-          <!-- Game 16: Regex Riddle -->
-          <div class="game-card" onclick="startGame('regex')">
-            <div
-              class="game-icon"
-              style="background: #cc342d20; color: #cc342d"
-            >
-              🧩
-            </div>
-            <div class="game-content">
-              <h3>Regex Riddle</h3>
-              <p>Biểu thức chính quy</p>
-              <div class="game-reward">+20 🪙</div>
-            </div>
+          <div class="game-card" data-game="regex" role="button" tabindex="0">
+            <div class="game-icon" style="background:#cc342d22;color:#a8241e">🧩</div>
+            <div class="game-content"><h3>Regex Riddle</h3><p>Biểu thức chính quy</p><div class="game-reward">+20 🪙</div></div>
           </div>
-
-          <!-- Game 17: Bug Buster -->
-          <div class="game-card" onclick="startGame('bug_buster')">
-            <div
-              class="game-icon"
-              style="background: #4caf5020; color: #4caf50"
-            >
-              🐛
-            </div>
-            <div class="game-content">
-              <h3>Bug Buster</h3>
-              <p>Sửa lỗi Logic nâng cao</p>
-              <div class="game-reward">+30 🪙</div>
-            </div>
+          <div class="game-card" data-game="bug_buster" role="button" tabindex="0">
+            <div class="game-icon" style="background:#4caf5022;color:#2e7d32">🛠️</div>
+            <div class="game-content"><h3>Bug Buster</h3><p>Sửa lỗi Logic nâng cao</p><div class="game-reward">+30 🪙</div></div>
           </div>
         </div>
       </div>
 
       <!-- GAME PLAY MODAL -->
-      <div id="game-modal" class="modal-overlay">
+      <div id="game-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="game-title">
         <div class="modal-content game-modal-content">
           <div class="modal-header">
             <h3 id="game-title">Game Title</h3>
             <div class="modal-controls">
               <span id="game-timer" class="game-timer">60s</span>
-              <button class="close-modal-btn" onclick="closeGameModal()">
+              <button type="button" class="close-modal-btn" id="close-game-modal-btn" aria-label="Đóng trò chơi">
                 &times;
               </button>
             </div>
           </div>
-          <div id="game-area" class="game-area">
-            <!-- Dynamic game content will be injected here -->
-          </div>
+          <div id="game-area" class="game-area"></div>
           <div class="modal-footer">
-            <p id="game-feedback" class="game-feedback"></p>
+            <p id="game-feedback" class="game-feedback" role="status"></p>
           </div>
         </div>
       </div>
@@ -1094,66 +963,98 @@
       <!-- PLAYLISTS VIEW -->
       <div id="view-playlists" class="view-section" style="display: none">
         <div class="view-header">
-          <h2>
-            <span class="material-icons">playlist_play</span> Danh sách phát
-          </h2>
+          <h2><span class="material-icons" aria-hidden="true">playlist_play</span> Danh sách phát</h2>
         </div>
-        <p class="empty-state">
-          🎵 Bạn chưa tạo danh sách phát nào. Tính năng này sẽ sớm ra mắt!
-        </p>
+        <p class="empty-state">🎵 Bạn chưa tạo danh sách phát nào. Hãy dùng mục <strong>Xem sau</strong> để lưu lộ trình học tạm thời!</p>
       </div>
 
       <!-- SHORTS VIEW -->
       <div id="view-shorts" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">video_short</span> Video ngắn</h2>
+          <h2><span class="material-icons" aria-hidden="true">smart_display</span> Video ngắn</h2>
         </div>
-        <p class="empty-state">🎬 Tính năng Video ngắn sẽ sớm ra mắt!</p>
+        <p class="empty-state">🎬 Tính năng Video ngắn (Coding Tips 60s) sẽ sớm ra mắt!</p>
       </div>
 
-      <!-- MY VIDEOS VIEW (Video đã lưu trên thiết bị) -->
+      <!-- MY VIDEOS VIEW -->
       <div id="view-my-videos" class="view-section" style="display: none">
         <div class="view-header">
-          <h2>
-            <span class="material-icons">video_library</span> Video của tôi
-          </h2>
-          <button id="refresh-my-videos" class="btn-secondary">
-            <span class="material-icons" style="font-size:18px;vertical-align:middle;margin-right:4px;">refresh</span>
+          <h2><span class="material-icons" aria-hidden="true">video_library</span> Video của tôi</h2>
+          <button id="refresh-my-videos" class="btn-secondary" type="button">
+            <span class="material-icons" style="font-size:18px;vertical-align:middle;margin-right:4px" aria-hidden="true">refresh</span>
             Làm mới
           </button>
         </div>
-        <p class="view-desc">Quản lý các video đã lưu trên thiết bị này.</p>
+        <p class="view-desc">Quản lý các video đã lưu cục bộ (IndexedDB) trên thiết bị này.</p>
         <div id="my-videos-content" class="video-grid">
-          <p class="empty-state">📹 Chưa có video nào được upload. Hãy vào "Tạo Video" để bắt đầu!</p>
+          <p class="empty-state">📹 Chưa có video nào được lưu. Hãy vào "Tạo Video" để bắt đầu!</p>
+        </div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div id="view-settings" class="view-section" style="display: none">
+        <div class="view-header">
+          <h2><span class="material-icons" aria-hidden="true">settings</span> Cài đặt</h2>
+        </div>
+        <div class="settings-grid">
+          <section class="settings-card">
+            <h3><span class="material-icons" aria-hidden="true">palette</span> Giao diện</h3>
+            <label class="setting-row" for="dark-mode-toggle">
+              <div>
+                <strong>Chế độ tối (Warm Dark Mode)</strong>
+                <p>Giảm mỏi mắt khi học lập trình ban đêm.</p>
+              </div>
+              <input type="checkbox" id="dark-mode-toggle" class="setting-switch" />
+            </label>
+          </section>
+
+          <section class="settings-card">
+            <h3><span class="material-icons" aria-hidden="true">cloud</span> Kết nối Backend (Tùy chọn)</h3>
+            <p class="settings-note">
+              Để trống nếu bạn dùng chế độ Offline/GitHub Pages (không báo lỗi kết nối). Điền địa chỉ backend (ví dụ <code>http://localhost:5000</code>) để bật Đăng nhập Cloud, YouTube API trực tuyến và Gemini AI Proxy.
+            </p>
+            <div class="setting-api-row">
+              <input type="url" id="api-base-url" class="form-input" placeholder="http://localhost:5000" aria-label="Địa chỉ Backend API" />
+              <button type="button" id="save-api-url-btn" class="btn-primary">Lưu</button>
+              <button type="button" id="clear-api-url-btn" class="btn-secondary">Dùng Offline</button>
+            </div>
+            <p id="api-status-text" class="settings-note" role="status"></p>
+          </section>
+
+          <section class="settings-card">
+            <h3><span class="material-icons" aria-hidden="true">storage</span> Sao lưu &amp; Dữ liệu</h3>
+            <p class="settings-note">Xuất/nhập lịch sử, yêu thích, xem sau, ghi chú bài học và tiến độ học tập dưới dạng JSON.</p>
+            <div class="form-actions">
+              <button type="button" id="export-data-btn" class="btn-secondary">Xuất dữ liệu JSON</button>
+              <button type="button" id="import-data-btn" class="btn-secondary">Nhập dữ liệu JSON</button>
+              <input type="file" id="import-data-input" accept="application/json,.json" style="display: none" />
+              <button type="button" id="clear-all-data" class="btn-danger">Xóa toàn bộ dữ liệu</button>
+            </div>
+          </section>
         </div>
       </div>
 
       <!-- HELP VIEW -->
       <div id="view-help" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">help</span> Trợ giúp</h2>
+          <h2><span class="material-icons" aria-hidden="true">help</span> Trợ giúp</h2>
         </div>
         <div class="help-content">
           <div class="help-item">
-            <h3>🔍 Tìm kiếm video</h3>
-            <p>
-              Sử dụng thanh tìm kiếm ở trên để tìm video theo tên hoặc từ khóa.
-            </p>
+            <h3>🔍 Tìm kiếm nhanh</h3>
+            <p>Nhấn phím <code>/</code> ở bất kỳ đâu để đưa con trỏ vào thanh tìm kiếm video lập trình.</p>
           </div>
           <div class="help-item">
-            <h3>💬 Chat với AI</h3>
-            <p>
-              Nhấn nút Gemini ở góc phải dưới để trò chuyện với AI. Bạn cần nhập
-              API Key trong Cài đặt trước.
-            </p>
+            <h3>🤖 Trợ lý Gemini AI</h3>
+            <p>Nhấn nút AI ở góc phải dưới để hỏi đáp lập trình. Vì lý do bảo mật, API Key được lưu trên backend proxy — hãy cấu hình địa chỉ server trong mục <strong>Cài đặt</strong> và đăng nhập trước khi trò chuyện.</p>
           </div>
           <div class="help-item">
-            <h3>❤️ Thích video</h3>
-            <p>Nhấn nút tim trên video để thêm vào danh sách yêu thích.</p>
+            <h3>📝 Ghi chú &amp; Tiến độ</h3>
+            <p>Mỗi bài học ở trang xem video đều có nút <strong>Đã hoàn thành</strong> và khung <strong>Ghi chú cá nhân</strong> lưu tự động trên trình duyệt.</p>
           </div>
           <div class="help-item">
-            <h3>⏰ Xem sau</h3>
-            <p>Nhấn nút đồng hồ để lưu video xem sau.</p>
+            <h3>🌙 Chế độ tối &amp; Sao lưu</h3>
+            <p>Vào mục <strong>Cài đặt</strong> hoặc nhấn biểu tượng mặt trăng trên thanh đầu trang để chuyển đổi giao diện Sáng / Tối ấm.</p>
           </div>
         </div>
       </div>
@@ -1161,166 +1062,147 @@
       <!-- FEEDBACK VIEW -->
       <div id="view-feedback" class="view-section" style="display: none">
         <div class="view-header">
-          <h2><span class="material-icons">feedback</span> Gửi phản hồi</h2>
+          <h2><span class="material-icons" aria-hidden="true">feedback</span> Gửi phản hồi</h2>
         </div>
         <div class="feedback-form">
-          <textarea
-            id="feedback-text"
-            placeholder="Nhập phản hồi của bạn..."
-            rows="5"
-          ></textarea>
-          <button id="send-feedback" class="btn-primary">Gửi phản hồi</button>
+          <label for="feedback-text" class="sr-only">Nội dung phản hồi</label>
+          <textarea id="feedback-text" placeholder="Nhập góp ý, báo lỗi hoặc đề xuất khóa học mới..." rows="5"></textarea>
+          <button id="send-feedback" class="btn-primary" type="button">Gửi phản hồi</button>
         </div>
       </div>
 
       <!-- ACCOUNT VIEW -->
       <div id="view-account" class="view-section" style="display: none">
         <div class="view-header">
-          <h2>
-            <span class="material-icons">account_circle</span> Tài khoản
-          </h2>
+          <h2><span class="material-icons" aria-hidden="true">account_circle</span> Tài khoản</h2>
         </div>
         <div class="account-container">
+          <p id="auth-backend-banner" class="settings-note auth-banner" role="status"></p>
+
+          <!-- Logged-in Profile -->
+          <div class="auth-section" id="profile-section" style="display: none">
+            <h3>Thông tin tài khoản</h3>
+            <p id="profile-username" class="profile-field"></p>
+            <p id="profile-email" class="profile-field"></p>
+            <button type="button" id="logout-btn" class="btn-danger">Đăng xuất</button>
+          </div>
+
           <!-- Login Form -->
           <div class="auth-section" id="login-section">
             <h3>Đăng nhập</h3>
+            <form class="auth-form" id="login-form">
+              <input type="email" name="email" autocomplete="email" placeholder="Email" class="form-input" required />
+              <input type="password" name="password" autocomplete="current-password" placeholder="Mật khẩu" class="form-input" required minlength="6" />
+              <button type="submit" class="btn-primary">Đăng nhập</button>
+            </form>
+            <div class="divider"><span>hoặc</span></div>
             <div class="social-login">
-              <button class="btn-google">
-                <span class="material-icons">login</span>
+              <button type="button" class="btn-google">
+                <span class="material-icons" aria-hidden="true">login</span>
                 Đăng nhập bằng Google
               </button>
-              <button class="btn-facebook">
-                <span class="material-icons">login</span>
+              <button type="button" class="btn-facebook">
+                <span class="material-icons" aria-hidden="true">login</span>
                 Đăng nhập bằng Facebook
               </button>
             </div>
-            <div class="divider">
-              <span>hoặc</span>
-            </div>
-            <form class="auth-form">
-              <input type="tel" placeholder="Số điện thoại" class="form-input" required>
-              <input type="email" placeholder="Email" class="form-input" required>
-              <button type="submit" class="btn-primary">Đăng nhập</button>
-            </form>
             <p class="auth-link">
-              Chưa có tài khoản? <a href="#" onclick="showRegister()">Đăng ký</a>
+              Chưa có tài khoản? <a href="#" id="go-to-register">Đăng ký</a>
             </p>
           </div>
 
           <!-- Register Form -->
-          <div class="auth-section" id="register-section" style="display: none;">
+          <div class="auth-section" id="register-section" style="display: none">
             <h3>Đăng ký</h3>
-            <form class="auth-form">
-              <input type="text" placeholder="Họ và tên" class="form-input" required>
-              <input type="tel" placeholder="Số điện thoại" class="form-input" required>
-              <input type="email" placeholder="Email" class="form-input" required>
-              <input type="password" placeholder="Mật khẩu" class="form-input" required>
-              <input type="password" placeholder="Xác nhận mật khẩu" class="form-input" required>
+            <form class="auth-form" id="register-form">
+              <input type="text" name="username" autocomplete="username" placeholder="Tên người dùng" class="form-input" required minlength="3" />
+              <input type="email" name="email" autocomplete="email" placeholder="Email" class="form-input" required />
+              <input type="password" name="password" autocomplete="new-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" class="form-input" required minlength="6" />
+              <input type="password" name="confirmPassword" autocomplete="new-password" placeholder="Xác nhận mật khẩu" class="form-input" required minlength="6" />
               <button type="submit" class="btn-primary">Đăng ký</button>
             </form>
             <p class="auth-link">
-              Đã có tài khoản? <a href="#" onclick="showLogin()">Đăng nhập</a>
+              Đã có tài khoản? <a href="#" id="go-to-login">Đăng nhập</a>
             </p>
           </div>
         </div>
       </div>
 
-      <!-- CHAT OVERLAY / WIDGET -->
-      <div id="gemini-chat-widget" class="chat-widget">
-        <div class="chat-header">
-          <div class="chat-header-title">
-            <img
-              src="https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg"
-              alt="Gemini"
-            />
-            <span>Gemini AI Assistant</span>
-          </div>
-          <button id="close-chat">
-            <span class="material-icons">close</span>
-          </button>
-        </div>
-        <div id="chat-messages" class="chat-messages">
-          <div class="message system">
-            👋 Xin chào! Tôi là Gemini AI. Hãy hỏi tôi bất cứ điều gì!
-          </div>
-        </div>
-        <div class="chat-input-area">
-          <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." />
-          <button id="cancel-btn" title="Hủy">
-            <span class="material-icons">stop</span>
-          </button>
-          <button id="send-btn" title="Gửi">
-            <span class="material-icons">send</span>
-          </button>
-        </div>
-      </div>
-      <button id="open-chat-btn" class="fab-chat" aria-label="Mở chat với Gemini AI">
-        <img
-          src="https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg"
-          alt="Gemini AI"
-        />
-      </button>
-      <!-- WATCH VIEW (YouTube Style) -->
+      <!-- WATCH VIEW -->
       <div id="view-watch" class="view-section" style="display: none">
+        <button type="button" id="watch-back-btn" class="watch-back-btn" aria-label="Quay lại và tắt video">
+          <span class="material-icons" aria-hidden="true">arrow_back</span>
+          <span>Quay lại</span>
+        </button>
         <div class="watch-container">
-          <!-- Left: Main Video Content -->
           <div class="watch-main">
             <div class="video-player-container">
               <iframe
                 id="watch-iframe"
-                src=""
-                frameborder="0"
+                src="about:blank"
+                title="Trình phát video học lập trình"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen
               ></iframe>
             </div>
 
             <div class="watch-video-details">
-              <h1 id="watch-title" class="watch-video-title">Video Title</h1>
+              <h1 id="watch-title" class="watch-video-title">Chọn một video để bắt đầu học</h1>
 
               <div class="watch-meta-row">
                 <div class="watch-channel-group">
-                  <div
-                    class="watch-avatar-placeholder"
-                    id="watch-channel-avatar"
-                  >
-                    <span class="material-icons">person</span>
+                  <div class="watch-avatar-placeholder" id="watch-channel-avatar">
+                    <span class="material-icons" aria-hidden="true">person</span>
                   </div>
                   <div class="watch-channel-info">
-                    <h4 id="watch-channel-name" class="channel-name">
-                      Channel Name
-                    </h4>
-                    <p id="watch-sub-count" class="sub-count">1.2M sub</p>
+                    <h4 id="watch-channel-name" class="channel-name">Janaka Video</h4>
+                    <p id="watch-sub-count" class="sub-count">Học lập trình không quảng cáo</p>
                   </div>
-                  <button class="btn-subscribe">Đăng ký</button>
+                  <button class="btn-subscribe" type="button" aria-pressed="false">Đăng ký</button>
                 </div>
 
                 <div class="watch-actions-group" aria-label="Thao tác video">
                   <button id="watch-like-btn" class="btn-action" type="button" aria-pressed="false">
-                    <span class="material-icons">thumb_up</span>
-                    <span id="watch-likes">10K</span>
+                    <span class="material-icons" aria-hidden="true">thumb_up</span>
+                    <span>Thích</span>
                   </button>
-                  <button id="watch-share-btn" class="btn-action" type="button">
-                    <span class="material-icons">share</span>
-                    Chia sẻ
+                  <button id="watch-complete-btn" class="btn-action" type="button" aria-pressed="false">
+                    <span class="material-icons" aria-hidden="true">check_circle_outline</span>
+                    <span>Hoàn thành</span>
                   </button>
                   <button id="watch-save-btn" class="btn-action" type="button" aria-pressed="false">
-                    <span class="material-icons">playlist_add</span>
-                    Lưu
+                    <span class="material-icons" aria-hidden="true">playlist_add</span>
+                    <span>Lưu</span>
+                  </button>
+                  <button id="watch-share-btn" class="btn-action" type="button">
+                    <span class="material-icons" aria-hidden="true">share</span>
+                    <span>Chia sẻ</span>
                   </button>
                 </div>
               </div>
 
               <div id="watch-description-box" class="watch-description-box">
                 <div class="desc-stats">
-                  <span id="watch-view-count">1.2tr lượt xem</span>
-                  <span id="watch-date">3 tuần trước</span>
+                  <span id="watch-view-count">Janaka Video</span>
+                  <span id="watch-date"></span>
                 </div>
-                <p id="watch-description" class="desc-text">
-                  Đây là mô tả video...
-                </p>
-                <button class="btn-more">HIỆN THÊM</button>
+                <p id="watch-description" class="desc-text">Chọn một bài học để xem mô tả chi tiết.</p>
+                <button class="btn-more" type="button">HIỆN THÊM</button>
               </div>
+
+              <!-- Study Notes (per video) -->
+              <section class="watch-notes" aria-labelledby="notes-title">
+                <div class="comments-heading">
+                  <h2 id="notes-title">Ghi chú bài học</h2>
+                  <span class="comments-count">Lưu tự động trên trình duyệt</span>
+                </div>
+                <form id="note-form" class="comment-form">
+                  <input id="note-input" type="text" maxlength="400" placeholder="Ghi lại ý chính hoặc câu hỏi của bạn..." aria-label="Thêm ghi chú bài học" />
+                  <button type="submit" class="comment-submit">Lưu ghi chú</button>
+                </form>
+                <div id="notes-list" class="notes-list"></div>
+              </section>
 
               <section class="watch-comments" aria-labelledby="comments-title">
                 <div class="comments-heading">
@@ -1328,13 +1210,13 @@
                   <span class="comments-count">Chia sẻ góc nhìn của bạn</span>
                 </div>
                 <form id="comment-form" class="comment-form">
-                  <div class="comment-avatar">B</div>
+                  <div class="comment-avatar" aria-hidden="true">B</div>
                   <input id="comment-input" type="text" maxlength="240" placeholder="Thêm bình luận..." aria-label="Thêm bình luận" />
                   <button type="submit" class="comment-submit">Đăng</button>
                 </form>
                 <div id="comments-list" class="comments-list">
                   <article class="comment-item">
-                    <div class="comment-avatar">J</div>
+                    <div class="comment-avatar" aria-hidden="true">J</div>
                     <div><strong>Janaka Video</strong><p>Chúc bạn học tốt! Hãy để lại câu hỏi nếu cần hỗ trợ.</p></div>
                   </article>
                 </div>
@@ -1344,20 +1226,86 @@
 
           <!-- Right: Sidebar Recommendations -->
           <div class="watch-sidebar">
-            <div class="sidebar-filters">
-              <span class="filter-chip active">Tất cả</span>
-              <span class="filter-chip">Của kênh này</span>
-              <span class="filter-chip">Video có liên quan</span>
+            <div class="sidebar-filters" role="tablist" aria-label="Lọc video liên quan">
+              <button type="button" class="filter-chip active" data-rec-filter="all">Tất cả</button>
+              <button type="button" class="filter-chip" data-rec-filter="same">Cùng chủ đề</button>
+              <button type="button" class="filter-chip" data-rec-filter="unwatched">Chưa xem</button>
             </div>
-            <div id="watch-recommendations" class="watch-video-list">
-              <!-- Sidebar vertical video list injected here -->
-            </div>
+            <div id="watch-recommendations" class="watch-video-list"></div>
           </div>
         </div>
       </div>
     </main>
-    <script src="youtube-api.js" defer></script>
-    <script src="index.js" defer></script>
+
+    <!-- Gemini AI Chat Widget -->
+    <div id="gemini-chat-widget" class="chat-widget" role="dialog" aria-label="Trợ lý Gemini AI">
+      <div class="chat-header">
+        <div class="chat-header-title">
+          <img
+            src="https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg"
+            alt=""
+            width="22"
+            height="22"
+          />
+          <span>Janaka AI Assistant</span>
+        </div>
+        <button id="close-chat" type="button" aria-label="Đóng chat">
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="message system">
+          👋 Xin chào! Tôi là trợ lý học lập trình Janaka AI. Hãy hỏi tôi bất cứ điều gì!
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Nhập câu hỏi lập trình..." aria-label="Nhập câu hỏi cho AI" />
+        <button id="cancel-btn" type="button" title="Hủy yêu cầu" aria-label="Hủy yêu cầu">
+          <span class="material-icons" aria-hidden="true">stop</span>
+        </button>
+        <button id="send-btn" type="button" title="Gửi" aria-label="Gửi tin nhắn">
+          <span class="material-icons" aria-hidden="true">send</span>
+        </button>
+      </div>
+    </div>
+    <button id="open-chat-btn" class="fab-chat" type="button" aria-label="Mở chat với Janaka AI">
+      <img
+        src="https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg"
+        alt=""
+        width="28"
+        height="28"
+      />
+    </button>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh trên di động">
+      <button type="button" class="bottom-nav-item active" data-view="home" aria-label="Trang chủ">
+        <span class="material-icons" aria-hidden="true">home</span>
+        <span>Trang chủ</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="explore" aria-label="Khám phá">
+        <span class="material-icons" aria-hidden="true">explore</span>
+        <span>Khám phá</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="gaming" aria-label="Trò chơi">
+        <span class="material-icons" aria-hidden="true">sports_esports</span>
+        <span>Trò chơi</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="library" aria-label="Thư viện sách">
+        <span class="material-icons" aria-hidden="true">library_books</span>
+        <span>Thư viện</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="settings" aria-label="Cài đặt">
+        <span class="material-icons" aria-hidden="true">settings</span>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="js/youtube-api.js" defer></script>
+    <script src="js/app.js" defer></script>
     <script src="mobile/pwa.js" defer></script>
   </body>
 </html>
