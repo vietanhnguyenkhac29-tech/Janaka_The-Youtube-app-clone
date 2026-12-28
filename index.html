@@ -1257,7 +1257,7 @@
     </main>
 
     <!-- Gemini AI Chat Widget -->
-    <div id="gemini-chat-widget" class="chat-widget" role="dialog" aria-label="Trợ lý Gemini AI">
+    <div id="gemini-chat-widget" class="chat-widget" role="dialog" aria-label="Trợ lý Janaka AI">
       <div class="chat-header">
         <div class="chat-header-title">
           <img
@@ -1268,15 +1268,52 @@
           />
           <span>Janaka AI Assistant</span>
         </div>
-        <button id="close-chat" type="button" aria-label="Đóng chat">
-          <span class="material-icons" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <div id="chat-messages" class="chat-messages">
-        <div class="message system">
-          👋 Xin chào! Tôi là trợ lý học lập trình Janaka AI. Hãy hỏi tôi bất cứ điều gì!
+        <div class="chat-header-actions">
+          <button id="toggle-ai-config-btn" type="button" title="Thiết lập khóa AI cá nhân" aria-label="Thiết lập khóa AI cá nhân">
+            <span class="material-icons" aria-hidden="true">key</span>
+          </button>
+          <button id="clear-chat-btn" type="button" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+            <span class="material-icons" aria-hidden="true">refresh</span>
+          </button>
+          <button id="close-chat" type="button" aria-label="Đóng chat">
+            <span class="material-icons" aria-hidden="true">close</span>
+          </button>
         </div>
       </div>
+
+      <div id="chat-config-panel" class="chat-config-panel" style="display: none">
+        <p class="chat-config-note">
+          Nhập khóa Gemini cá nhân để chat trực tiếp trên trình duyệt của bạn (chỉ lưu cục bộ, không gửi đi đâu ngoài Google AI).
+        </p>
+        <div class="chat-config-row">
+          <input
+            type="password"
+            id="chat-user-key-input"
+            placeholder="Dán khóa API Gemini..."
+            autocomplete="off"
+            aria-label="Khóa API Gemini cá nhân"
+          />
+          <button id="save-chat-key-btn" type="button" class="chat-config-save">Lưu</button>
+          <button id="remove-chat-key-btn" type="button" class="chat-config-remove" title="Xóa khóa đã lưu">Xóa</button>
+        </div>
+        <div id="chat-key-status" class="chat-key-status" role="status"></div>
+      </div>
+
+      <div id="chat-context-bar" class="chat-context-bar" style="display: none"></div>
+
+      <div id="chat-messages" class="chat-messages">
+        <div class="message system">
+          👋 Xin chào! Tôi là trợ lý học lập trình Janaka AI. Hãy hỏi mình bất cứ điều gì về code, bài giảng hoặc sách đang xem!
+        </div>
+      </div>
+
+      <div class="chat-quick-prompts" aria-label="Câu hỏi gợi ý nhanh">
+        <button type="button" class="chat-prompt-chip" data-prompt="Tóm tắt ngắn gọn ý chính của bài học hoặc chủ đề tôi đang xem.">Tóm tắt bài</button>
+        <button type="button" class="chat-prompt-chip" data-prompt="Giải thích khái niệm này thật dễ hiểu cho người mới bắt đầu.">Giải thích dễ hiểu</button>
+        <button type="button" class="chat-prompt-chip" data-prompt="Cho mình 1 ví dụ code thực tế ngắn gọn kèm giải thích từng dòng.">Ví dụ code</button>
+        <button type="button" class="chat-prompt-chip" data-prompt="Tạo 3 câu hỏi trắc nghiệm nhanh kèm đáp án để mình tự kiểm tra.">Tạo 3 câu quiz</button>
+      </div>
+
       <div class="chat-input-area">
         <input type="text" id="chat-input" placeholder="Nhập câu hỏi lập trình..." aria-label="Nhập câu hỏi cho AI" />
         <button id="cancel-btn" type="button" title="Hủy yêu cầu" aria-label="Hủy yêu cầu">

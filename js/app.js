@@ -3087,9 +3087,52 @@ function parseMarkdown(text) {
   return safe;
 }
 
+const AI_CHAT_CONFIG = {
+  MODEL: "gemini-3.5-flash-lite",
+  USER_KEY_STORAGE: "janaka_ai_user_key",
+  HISTORY_SESSION_KEY: "janaka_ai_history",
+  MAX_HISTORY_TURNS: 16,
+  SYSTEM_PROMPT: [
+    "Bạn là Janaka AI — trợ lý học lập trình tiếng Việt thân thiện, ngắn gọn và chính xác trên nền tảng Janaka Video.",
+    "Nguyên tắc trả lời:",
+    "- Luôn ưu tiên tiếng Việt rõ ràng, dễ hiểu cho người mới và sinh viên IT.",
+    "- Khi giải thích kỹ thuật, kèm ví dụ code ngắn gọn trong block Markdown (```ngôn_ngữ).",
+    "- Nếu người dùng có ngữ cảnh bài giảng hoặc cuốn sách đang xem, hãy bám sát chủ đề đó.",
+    "- Chia nhỏ thành các ý dễ đọc; tránh lan man.",
+  ].join("\n"),
+};
+
+function getCurrentLearningContext() {
+  const bookModal = document.getElementById("book-modal");
+  if (bookModal && bookModal.style.display !== "none") {
+    const bookTitle = document.getElementById("book-modal-title")?.textContent?.trim();
+    if (bookTitle) return `Sách: ${bookTitle}`;
+  }
+  if (currentWatchVideo?.title) {
+    return `Video: ${currentWatchVideo.title}`;
+  }
+  return "";
+}
+
+function getLocalAiKey() {
+  try {
+    return (localStorage.getItem(AI_CHAT_CONFIG.USER_KEY_STORAGE) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
 function setupGeminiChat() {
   const openBtn = document.getElementById("open-chat-btn");
   const closeBtn = document.getElementById("close-chat");
+  const clearBtn = document.getElementById("clear-chat-btn");
+  const toggleConfigBtn = document.getElementById("toggle-ai-config-btn");
+  const configPanel = document.getElementById("chat-config-panel");
+  const keyInput = document.getElementById("chat-user-key-input");
+  const saveKeyBtn = document.getElementById("save-chat-key-btn");
+  const removeKeyBtn = document.getElementById("remove-chat-key-btn");
+  const keyStatus = document.getElementById("chat-key-status");
+  const contextBar = document.getElementById("chat-context-bar");
   const widget = document.getElementById("gemini-chat-widget");
   const sendBtn = document.getElementById("send-btn");
   const cancelBtn = document.getElementById("cancel-btn");
@@ -3099,12 +3142,53 @@ function setupGeminiChat() {
 
   let currentAbortController = null;
   let isProcessing = false;
+  let chatHistory = [];
 
-  openBtn?.addEventListener("click", () => {
-    widget.classList.add("active");
-    input?.focus();
-  });
-  closeBtn?.addEventListener("click", () => widget.classList.remove("active"));
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(AI_CHAT_CONFIG.HISTORY_SESSION_KEY) || "[]");
+    if (Array.isArray(saved)) {
+      chatHistory = saved
+        .filter((m) => (m?.role === "user" || m?.role === "model") && typeof m?.text === "string")
+        .slice(-AI_CHAT_CONFIG.MAX_HISTORY_TURNS);
+    }
+  } catch {
+    chatHistory = [];
+  }
+
+  function persistHistory() {
+    try {
+      sessionStorage.setItem(
+        AI_CHAT_CONFIG.HISTORY_SESSION_KEY,
+        JSON.stringify(chatHistory.slice(-AI_CHAT_CONFIG.MAX_HISTORY_TURNS))
+      );
+    } catch {
+      // ignore session storage errors
+    }
+  }
+
+  function refreshKeyStatus() {
+    const hasLocalKey = Boolean(getLocalAiKey());
+    const hasService = Boolean(getApiBaseUrl() && localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN));
+    if (keyInput) keyInput.value = hasLocalKey ? "••••••••••••••••••••" : "";
+    if (keyStatus) {
+      keyStatus.textContent = hasLocalKey
+        ? `✓ Đã lưu khóa cá nhân (${AI_CHAT_CONFIG.MODEL}).`
+        : hasService
+        ? `✓ Đang kết nối qua tài khoản (${AI_CHAT_CONFIG.MODEL}).`
+        : "Chưa có khóa cá nhân trên trình duyệt này.";
+    }
+  }
+
+  function refreshContextBar() {
+    if (!contextBar) return;
+    const ctx = getCurrentLearningContext();
+    if (ctx) {
+      contextBar.textContent = `📎 Đang bám sát: ${ctx}`;
+      contextBar.style.display = "block";
+    } else {
+      contextBar.style.display = "none";
+    }
+  }
 
   function setProcessingState(processing) {
     isProcessing = processing;
@@ -3124,6 +3208,81 @@ function setupGeminiChat() {
     return msgDiv;
   }
 
+  // Restore saved session messages
+  if (chatHistory.length > 0) {
+    messagesContainer.innerHTML = "";
+    chatHistory.forEach((m) => addMessage(m.text, m.role === "user" ? "human" : "ai"));
+  }
+
+  openBtn?.addEventListener("click", () => {
+    widget.classList.add("active");
+    refreshKeyStatus();
+    refreshContextBar();
+    input?.focus();
+  });
+  closeBtn?.addEventListener("click", () => widget.classList.remove("active"));
+
+  toggleConfigBtn?.addEventListener("click", () => {
+    if (!configPanel) return;
+    const nextOpen = configPanel.style.display === "none";
+    configPanel.style.display = nextOpen ? "block" : "none";
+    if (nextOpen) {
+      refreshKeyStatus();
+      keyInput?.focus();
+    }
+  });
+
+  saveKeyBtn?.addEventListener("click", () => {
+    const val = (keyInput?.value || "").trim();
+    if (!val || val.includes("•")) {
+      showToast("Vui lòng dán khóa API mới hợp lệ.", "warning");
+      return;
+    }
+    try {
+      localStorage.setItem(AI_CHAT_CONFIG.USER_KEY_STORAGE, val);
+    } catch {
+      showToast("Không thể lưu trên trình duyệt này.", "error");
+      return;
+    }
+    refreshKeyStatus();
+    if (configPanel) configPanel.style.display = "none";
+    showToast("Đã lưu khóa AI cá nhân trên trình duyệt!", "success");
+  });
+
+  removeKeyBtn?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(AI_CHAT_CONFIG.USER_KEY_STORAGE);
+    } catch {
+      // ignore
+    }
+    refreshKeyStatus();
+    showToast("Đã xóa khóa AI cá nhân.", "info");
+  });
+
+  clearBtn?.addEventListener("click", () => {
+    if (currentAbortController) {
+      currentAbortController.abort();
+      currentAbortController = null;
+      setProcessingState(false);
+    }
+    chatHistory = [];
+    persistHistory();
+    messagesContainer.innerHTML = "";
+    addMessage(
+      "👋 Đã bắt đầu cuộc trò chuyện mới! Hãy hỏi mình về code, bài giảng hoặc sách đang xem nhé.",
+      "system"
+    );
+  });
+
+  widget.querySelectorAll(".chat-prompt-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const prompt = chip.getAttribute("data-prompt") || "";
+      if (!prompt || isProcessing) return;
+      if (input) input.value = prompt;
+      handleSend();
+    });
+  });
+
   cancelBtn?.addEventListener("click", () => {
     if (currentAbortController) {
       currentAbortController.abort();
@@ -3133,58 +3292,116 @@ function setupGeminiChat() {
     }
   });
 
-  async function handleSend() {
-    const text = input?.value.trim();
-    if (!text || isProcessing) return;
-    input.value = "";
-    addMessage(text, "human");
-
+  async function requestAiReply(prompt, context, signal) {
+    const historySnapshot = chatHistory.slice(-AI_CHAT_CONFIG.MAX_HISTORY_TURNS);
     const apiBase = getApiBaseUrl();
-    if (!apiBase) {
-      addMessage(
-        "ℹ️ Trợ lý học tập AI hiện chưa sẵn sàng trong chế độ học cục bộ. Bạn vẫn có thể xem video, ghi chú, đọc Thư viện Sách 3D và chơi Coding Games bình thường!",
-        "system"
-      );
-      return;
-    }
-
     const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-    if (!token) {
-      addMessage(
-        "🔒 Vui lòng đăng nhập ở mục Tài khoản để sử dụng trợ lý Gemini AI.",
-        "system"
-      );
-      return;
+    const localKey = getLocalAiKey();
+
+    // Priority 1: Local personal API key configured by user in their own browser
+    if (localKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        AI_CHAT_CONFIG.MODEL
+      )}:generateContent`;
+      const userText = context ? `[Ngữ cảnh đang học: ${context}]\n\n${prompt}` : prompt;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": localKey,
+        },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: AI_CHAT_CONFIG.SYSTEM_PROMPT }] },
+          contents: [
+            ...historySnapshot.map((m) => ({
+              role: m.role,
+              parts: [{ text: m.text }],
+            })),
+            { role: "user", parts: [{ text: userText }] },
+          ],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 1024,
+          },
+        }),
+        signal,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const msg =
+          response.status === 401 || response.status === 403
+            ? "Khóa API không hợp lệ hoặc chưa được cấp quyền."
+            : response.status === 429
+            ? "Đã chạm giới hạn lượt gọi. Vui lòng thử lại sau ít giây."
+            : data.error?.message || `Lỗi kết nối AI (${response.status}).`;
+        throw new Error(msg);
+      }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
-    const loadingMsg = addMessage("Gemini đang suy nghĩ...", "system loading");
-    setProcessingState(true);
-    currentAbortController = new AbortController();
-
-    try {
+    // Priority 2: Connected service with authenticated user
+    if (apiBase && token) {
       const response = await fetch(`${apiBase}/api/gemini/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ prompt: text }),
-        signal: currentAbortController.signal,
+        body: JSON.stringify({
+          prompt,
+          context,
+          history: historySnapshot,
+        }),
+        signal,
       });
-
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.message || `Lỗi server (${response.status})`);
+        throw new Error(data.message || `Không thể nhận phản hồi (${response.status}).`);
       }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
 
-      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!reply) throw new Error("Phản hồi từ server không đúng định dạng.");
+    throw Object.assign(new Error("NO_AI_CONFIG"), { code: "NO_AI_CONFIG" });
+  }
+
+  async function handleSend() {
+    const text = input?.value.trim();
+    if (!text || isProcessing) return;
+    input.value = "";
+    refreshContextBar();
+    addMessage(text, "human");
+
+    const localKey = getLocalAiKey();
+    const hasService = Boolean(getApiBaseUrl() && localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN));
+    if (!localKey && !hasService) {
+      if (configPanel) configPanel.style.display = "block";
+      refreshKeyStatus();
+      addMessage(
+        "🔑 Để kích hoạt Janaka AI ngay trên trình duyệt của bạn, hãy bấm biểu tượng chìa khóa phía trên và dán khóa Gemini cá nhân (chỉ lưu riêng trên máy bạn).",
+        "system"
+      );
+      return;
+    }
+
+    const context = getCurrentLearningContext();
+    const loadingMsg = addMessage("Janaka AI đang suy nghĩ...", "system loading");
+    setProcessingState(true);
+    currentAbortController = new AbortController();
+
+    try {
+      const reply = await requestAiReply(text, context, currentAbortController.signal);
+      if (!reply) throw new Error("Phản hồi từ AI đang trống. Vui lòng thử lại.");
       loadingMsg.remove();
       addMessage(reply, "ai");
+      chatHistory.push({ role: "user", text }, { role: "model", text: reply });
+      if (chatHistory.length > AI_CHAT_CONFIG.MAX_HISTORY_TURNS) {
+        chatHistory = chatHistory.slice(-AI_CHAT_CONFIG.MAX_HISTORY_TURNS);
+      }
+      persistHistory();
     } catch (error) {
       loadingMsg.remove();
       if (error.name !== "AbortError") {
-        addMessage(`❌ ${error.message || "Không thể kết nối đến server AI."}`, "system");
+        addMessage(`❌ ${error.message || "Không thể kết nối tới trợ lý AI."}`, "system");
       }
     } finally {
       currentAbortController = null;
